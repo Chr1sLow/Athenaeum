@@ -19,6 +19,7 @@ const schema = z.object({
   APP_ORIGIN: z.string().url().default('http://localhost:5173'),
   MAX_UPLOAD_MB: z.coerce.number().positive().default(200),
   ALLOW_SIGNUP: bool,
+  TRUST_PROXY: z.enum(['true', 'false']).default('false').transform((v) => v === 'true'),
 });
 
 const parsed = schema.safeParse(process.env);

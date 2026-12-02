@@ -1,0 +1,85 @@
+name: athenaeum-prod
+
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-athenaeum}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-athenaeum}
+    volumes:
+      - athenaeum-prod-pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      retries: 10
+
+  app:
+    image: node:22-alpine
+    restart: unless-stopped
+    working_dir: /app
+    env_file: .env
+    environment:
+      PATH: /app/node_modules/.bin:/usr/local/bin:/usr/bin:/bin
+      DATABASE_URL: postgres://${POSTGRES_USER:-athenaeum}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-athenaeum}
+      HOST: 0.0.0.0
+      PORT: 3001
+    command: sh -c "npm ci --no-audit --no-fund && npm run build -w client && cd server && tsx src/index.ts"
+    volumes:
+      - .:/app
+      # Linux packages in volumes, so a local test run never overwrites your Windows node_modules.
+      - athenaeum-prod-node-modules:/app/node_modules
+      - /app/server/node_modules
+      - /app/client/node_modules
+    depends_on:
+      db: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3001/api/health >/dev/null || exit 1"]
+      interval: 10s
+      retries: 30
+      start_period: 120s   # npm ci + vite build on first start
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data        # certificates: keep this, or Let's Encrypt may rate-limit you
+      - caddy-config:/config
+    depends_on:
+      app: { condition: service_healthy }
+
+  backup:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      PGHOST: db
+      PGUSER: ${POSTGRES_USER:-athenaeum}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB:-athenaeum}
+    volumes:
+      - ./backups:/backups
+    depends_on:
+      db: { condition: service_healthy }
+    entrypoint:
+      - sh
+      - -c
+      - |
+        while true; do
+          pg_dump -Fc > /backups/athenaeum-$$(date +%F).dump
+          find /backups -name '*.dump' -mtime +6 -delete
+          sleep 86400
+        done
+
+volumes:
+  athenaeum-prod-pg:
+  athenaeum-prod-node-modules:
+  caddy-data:
+  caddy-config:

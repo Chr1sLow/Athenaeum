@@ -1,4 +1,6 @@
 import { buildApp } from './app.ts';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { deleteExpiredSessions } from './auth/session.ts';
 import { config } from './config.ts';
 import { createDb } from './db/client.ts';
@@ -10,8 +12,15 @@ await runMigrations(config.DATABASE_URL);
 
 const { db, sql } = createDb(config.DATABASE_URL);
 
+const clientDir = fileURLToPath(new URL('../../client/dist/', import.meta.url));
+
 const app = await buildApp(
-  { db, appOrigin: config.APP_ORIGIN, allowSignup: config.ALLOW_SIGNUP, maxUploadMb: config.MAX_UPLOAD_MB },
+  { 
+    db, appOrigin: config.APP_ORIGIN,
+    allowSignup: config.ALLOW_SIGNUP,
+    maxUploadMb: config.MAX_UPLOAD_MB,
+    clientDir: existsSync(clientDir) ? clientDir : undefined,
+  },
   {
     logger: {
       level: 'info',
@@ -19,6 +28,7 @@ const app = await buildApp(
       redact: ['req.headers.cookie', 'req.headers.authorization', 'res.headers["set-cookie"]'],
     },
     bodyLimit: config.MAX_UPLOAD_MB * 1024 * 1024,
+    trustProxy: config.TRUST_PROXY,
   },
 );
 

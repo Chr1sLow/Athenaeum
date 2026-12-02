@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 /** Whether the page is full screen, and a function to switch. Follows Esc / F11 changes too. */
 export function useFullscreen() {
   const [fullscreen, setFullscreen] = useState(false);
+  const supported = document.fullscreenEnabled === true;
 
   useEffect(() => {
     const onChange = () => setFullscreen(!!document.fullscreenElement);
@@ -15,5 +16,5 @@ export function useFullscreen() {
     else void document.documentElement.requestFullscreen?.();
   };
 
-  return { fullscreen, toggleFullscreen };
+  return { fullscreen, supported, toggleFullscreen };
 }

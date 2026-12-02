@@ -98,6 +98,29 @@ describe('auth', async () => {
       for (let i = 0; i < 3; i++) expect((await attempt()).statusCode).toBe(401);
       expect((await attempt()).statusCode).toBe(429);
     });
+
+    describe('behind a reverse proxy', () => {
+      const attemptFrom = (target: Awaited<ReturnType<typeof testApp>>, forwardedFor: string) =>
+        target.app.inject({
+          method: 'POST',
+          url: '/api/auth/login',
+          headers: { ...sameOrigin, 'x-forwarded-for': forwardedFor },
+          payload: { email: uniqueEmail(), password: 'whatever1' },
+        });
+
+      it('ignores X-Forwarded-For unless the proxy is trusted, so it cannot dodge the limit', async () => {
+        const limited = await testApp({ authRateLimit: { max: 3, timeWindow: '1 minute' } });
+        for (let i = 0; i < 3; i++) expect((await attemptFrom(limited, `203.0.113.${i}`)).statusCode).toBe(401);
+        expect((await attemptFrom(limited, '203.0.113.99')).statusCode).toBe(429);
+      });
+
+      it('limits each forwarded client separately when the proxy is trusted', async () => {
+        const limited = await testApp({ authRateLimit: { max: 3, timeWindow: '1 minute' } }, { trustProxy: true });
+        for (let i = 0; i < 3; i++) expect((await attemptFrom(limited, '203.0.113.7')).statusCode).toBe(401);
+        expect((await attemptFrom(limited, '203.0.113.7')).statusCode).toBe(429);
+        expect((await attemptFrom(limited, '198.51.100.4')).statusCode).toBe(401);
+      });
+    });
   });
 
   describe('sessions', () => {

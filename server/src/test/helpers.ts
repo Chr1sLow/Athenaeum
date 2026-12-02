@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { LightMyRequestResponse } from 'fastify';
+import type { FastifyServerOptions, LightMyRequestResponse } from 'fastify';
 import { afterAll } from 'vitest';
 import { type AppDeps, buildApp } from '../app.ts';
 import { config } from '../config.ts';
@@ -11,6 +11,7 @@ export const TEST_ORIGIN = 'http://localhost:5173';
 /** A Fastify app wired to the test database. Closed automatically after the file's tests. */
 export async function testApp(
   overrides: Partial<Omit<AppDeps, 'db'>> & { url?: string } = {},
+  serverOpts: FastifyServerOptions = {}
 ) {
   const { url = config.TEST_DATABASE_URL!, ...deps } = overrides;
   const { db, sql } = createDb(url);
@@ -22,7 +23,7 @@ export async function testApp(
       authRateLimit: { max: 1000, timeWindow: '1 minute' },
       ...deps,
     },
-    { logger: false },
+    { logger: false, ...serverOpts },
   );
   afterAll(async () => {
     await app.close();
