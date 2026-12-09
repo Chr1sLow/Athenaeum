@@ -7,7 +7,7 @@ export interface BookCardMenuProps {
   book: Pick<BookSummary, 'id' | 'title' | 'pinned'>;
 }
 
-/** The "…" on a shelf card's cover: Pin/Unpin (the Pinned section above the collections), and Delete, which asks first. */
+/** The "…" on a shelf card's cover: Pin/Unpin (pinned books come first on the shelf), and Delete, which asks first. */
 export function BookCardMenu({ book }: BookCardMenuProps) {
   const remove = useDeleteBook(book.id);
   const pin = usePinBook(book.id);

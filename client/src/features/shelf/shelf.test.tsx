@@ -141,10 +141,9 @@ describe('deleting a book', () => {
 
 describe('pinned books', () => {
   const shelfRegion = () => screen.getByRole('region', { name: 'Your Shelf' });
-  const pinnedRegion = () => screen.getByRole('region', { name: 'Pinned' });
   const titlesIn = (region: HTMLElement) => within(region).getAllByRole('article').map((card) => within(card).getByRole('heading').textContent);
 
-  /** Three books, newest-read first. `PUT /books/:id/pin` updates the server state. */
+  /** Three books, in the server's order (most recently read first). `PUT /books/:id/pin` updates the server state. */
   function pinApi(pinned: string[] = []) {
     let shelf: BookSummary[] = [
       summary({ id: 'b1', title: 'The Lantern Road' }),
@@ -166,54 +165,51 @@ describe('pinned books', () => {
     });
   }
 
-  it('lists pinned books in a section above the collections', async () => {
-    pinApi(['b3']);
+  it('puts pinned books at the front of the shelf, then the rest, each in the usual order', async () => {
+    pinApi(['b2', 'b3']);
     renderApp('/');
-    const pinned = await screen.findByRole('region', { name: 'Pinned' });
-    await within(pinned).findByRole('article');
-    expect(titlesIn(pinned)).toEqual(['Salt and Ember']);
-
-    const collections = screen.getByRole('region', { name: 'Your Collections' });
-    expect(pinned.compareDocumentPosition(collections) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await screen.findAllByRole('article');
+    expect(titlesIn(shelfRegion())).toEqual(['Paper Moons', 'Salt and Ember', 'The Lantern Road']);
   });
 
-  it('keeps pinned books on the shelf, in its usual order', async () => {
+  it('shows each book once, with no separate Pinned section', async () => {
     pinApi(['b3']);
     renderApp('/');
     await screen.findAllByRole('article');
-    expect(titlesIn(shelfRegion())).toEqual(['The Lantern Road', 'Paper Moons', 'Salt and Ember']);
+    expect(screen.queryByRole('region', { name: 'Pinned' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Pinned' })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('article')).toHaveLength(3);
+    expect(screen.getAllByRole('heading', { name: 'Salt and Ember' })).toHaveLength(1);
   });
 
-  it('keeps the section with a hint when nothing is pinned', async () => {
+  it('keeps the usual order when nothing is pinned', async () => {
     pinApi();
     renderApp('/');
     await screen.findAllByRole('article');
-    expect(within(pinnedRegion()).queryByRole('article')).not.toBeInTheDocument();
-    expect(within(pinnedRegion()).getByText(/Pin your favourite novels/)).toBeInTheDocument();
+    expect(titlesIn(shelfRegion())).toEqual(['The Lantern Road', 'Paper Moons', 'Salt and Ember']);
+    expect(screen.queryByText(/Pin your favourite novels/)).not.toBeInTheDocument();
   });
 
-  it('adds a book to the section when you pin it from the shelf', async () => {
+  it('moves a book to the front when you pin it', async () => {
     const api = pinApi();
     renderApp('/');
     await screen.findAllByRole('article');
-    await userEvent.click(within(shelfRegion()).getByRole('button', { name: 'Options for Paper Moons' }));
+    await userEvent.click(within(shelfRegion()).getByRole('button', { name: 'Options for Salt and Ember' }));
     await userEvent.click(screen.getByRole('menuitem', { name: 'Pin' }));
 
-    expect(callsTo(api, 'PUT /books/b2/pin')).toEqual([{ pinned: true }]);
-    await waitFor(() => expect(titlesIn(pinnedRegion())).toEqual(['Paper Moons']));
-    expect(within(pinnedRegion()).queryByText(/Pin your favourite novels/)).not.toBeInTheDocument();
-    expect(titlesIn(shelfRegion())).toEqual(['The Lantern Road', 'Paper Moons', 'Salt and Ember']);
+    expect(callsTo(api, 'PUT /books/b3/pin')).toEqual([{ pinned: true }]);
+    await waitFor(() => expect(titlesIn(shelfRegion())).toEqual(['Salt and Ember', 'The Lantern Road', 'Paper Moons']));
   });
 
-  it('takes a book out of the section when you unpin it there, leaving it on the shelf', async () => {
-    const api = pinApi(['b1', 'b3']);
+  it('moves a book back to its usual place when you unpin it', async () => {
+    const api = pinApi(['b3']);
     renderApp('/');
-    await within(await screen.findByRole('region', { name: 'Pinned' })).findAllByRole('article');
-    await userEvent.click(within(pinnedRegion()).getByRole('button', { name: 'Options for The Lantern Road' }));
+    await screen.findAllByRole('article');
+    expect(titlesIn(shelfRegion())).toEqual(['Salt and Ember', 'The Lantern Road', 'Paper Moons']);
+    await userEvent.click(within(shelfRegion()).getByRole('button', { name: 'Options for Salt and Ember' }));
     await userEvent.click(screen.getByRole('menuitem', { name: 'Unpin' }));
 
-    expect(callsTo(api, 'PUT /books/b1/pin')).toEqual([{ pinned: false }]);
-    await waitFor(() => expect(titlesIn(pinnedRegion())).toEqual(['Salt and Ember']));
-    expect(titlesIn(shelfRegion())).toEqual(['The Lantern Road', 'Paper Moons', 'Salt and Ember']);
+    expect(callsTo(api, 'PUT /books/b3/pin')).toEqual([{ pinned: false }]);
+    await waitFor(() => expect(titlesIn(shelfRegion())).toEqual(['The Lantern Road', 'Paper Moons', 'Salt and Ember']));
   });
 });

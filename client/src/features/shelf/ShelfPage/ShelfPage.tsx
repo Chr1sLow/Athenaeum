@@ -12,10 +12,9 @@ import { useFileDrop } from '../../../lib/useFileDrop.ts';
 import { BookCard } from '../BookCard/BookCard.tsx';
 import { CollectionsSection } from '../CollectionsSection/CollectionsSection.tsx';
 import { DropOverlay } from '../DropOverlay/DropOverlay.tsx';
-import { PinnedSection } from '../PinnedSection/PinnedSection.tsx';
 import styles from './ShelfPage.module.scss';
 
-/** The home page: pinned books, your collections, then every book. Drop files anywhere to add them. */
+/** The home page: your collections, then every book with pinned ones first. Drop files anywhere to add them. */
 export function ShelfPage() {
   const books = useBooks();
   const uploads = useUploads();
@@ -23,11 +22,13 @@ export function ShelfPage() {
   const headingId = useId();
   useDocumentTitle();
   const list = books.data ?? [];
-  const pinned = list.filter((book) => book.pinned);
+  const shelf = [
+    ...list.filter((book) => book.pinned),
+    ...list.filter((book) => !book.pinned),
+  ];
 
   return (
     <div className={styles.page} {...dropHandlers}>
-      <PinnedSection books={pinned} />
       {list.length > 0 && <CollectionsSection />}
 
       <section aria-labelledby={headingId}>
@@ -47,7 +48,7 @@ export function ShelfPage() {
 
         {list.length > 0 && (
           <CardGrid>
-            {list.map((book) => (
+            {shelf.map((book) => (
               <BookCard key={book.id} book={book} />
             ))}
           </CardGrid>
