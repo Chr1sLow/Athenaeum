@@ -6,7 +6,7 @@ import { collectionSummary, summary } from '../../test/books.ts';
 import { callsTo, mockSignedIn, renderApp } from '../../test/render.tsx';
 
 describe('shelf', () => {
-  it('shows each book as a card with its title, author and format', async () => {
+  it('shows each book as a card with its title and author, without a file-format label', async () => {
     mockSignedIn({
       'GET /books': {
         status: 200,
@@ -18,8 +18,18 @@ describe('shelf', () => {
     expect(cards).toHaveLength(2);
     expect(within(cards[0]!).getByRole('heading', { name: 'The Lantern Road' })).toBeInTheDocument();
     expect(within(cards[0]!).getByText('Mara Quill')).toBeInTheDocument();
-    expect(within(cards[0]!).getByText('EPUB')).toBeInTheDocument();
-    expect(within(cards[1]!).getByText('PDF')).toBeInTheDocument();
+    expect(within(cards[0]!).queryByText('EPUB')).not.toBeInTheDocument();
+    expect(within(cards[1]!).queryByText('PDF')).not.toBeInTheDocument();
+  });
+
+  it('marks pinned books, and only those', async () => {
+    mockSignedIn({
+      'GET /books': { status: 200, body: [summary({ id: 'b1', pinned: true }), summary({ id: 'b2', title: 'Paper Moons' })] },
+    });
+    renderApp('/');
+    const [pinned, unpinned] = await screen.findAllByRole('article');
+    expect(within(pinned!).getByRole('img', { name: 'Pinned' })).toBeInTheDocument();
+    expect(within(unpinned!).queryByRole('img', { name: 'Pinned' })).not.toBeInTheDocument();
   });
 
   it('shows how far you have read, only once you have started', async () => {
@@ -54,11 +64,57 @@ describe('shelf', () => {
     expect(within(card).getByRole('link')).toHaveAttribute('href', '/book/b1');
   });
 
-  it('shows the empty state when there are no books', async () => {
+  it('shows the empty state when there are no books, with one Add book button and no tabs', async () => {
     mockSignedIn({ 'GET /books': { status: 200, body: [] } });
     renderApp('/');
     expect(await screen.findByRole('heading', { name: 'Your shelf is empty' })).toBeInTheDocument();
     expect(screen.queryByRole('article')).not.toBeInTheDocument();
+    expect(screen.queryByRole('tablist')).not.toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Add book' })).toHaveLength(1);
+  });
+});
+
+describe('shelf tabs', () => {
+  function shelfApi() {
+    return mockSignedIn({
+      'GET /books': { status: 200, body: [summary({ id: 'b1' }), summary({ id: 'b2', title: 'Paper Moons' })] },
+      'GET /collections': { status: 200, body: [collectionSummary()] },
+    });
+  }
+
+  it('opens on Books, with how many there are of each', async () => {
+    shelfApi();
+    renderApp('/');
+    const books = await screen.findByRole('tab', { name: 'Books 2' });
+    expect(books).toHaveAttribute('aria-selected', 'true');
+    expect(await screen.findByRole('tab', { name: 'Collections 1' })).toHaveAttribute('aria-selected', 'false');
+    expect(within(screen.getByRole('tabpanel')).getAllByRole('article')).toHaveLength(2);
+  });
+
+  it('offers Add book beside the Books tab, and New collection beside the Collections tab', async () => {
+    shelfApi();
+    renderApp('/');
+    expect(await screen.findByRole('button', { name: 'Add book' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'New collection' })).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('tab', { name: /^Collections/ }));
+    expect(screen.getByRole('button', { name: 'New collection' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Add book' })).not.toBeInTheDocument();
+  });
+
+  it('shows the collections in place of the books', async () => {
+    shelfApi();
+    renderApp('/');
+    await userEvent.click(await screen.findByRole('tab', { name: /^Collections/ }));
+    const panel = screen.getByRole('tabpanel', { name: /^Collections/ });
+    expect(within(panel).getByRole('link', { name: /Favorites/ })).toHaveAttribute('href', '/collections/c1');
+    expect(within(panel).queryByRole('article')).not.toBeInTheDocument();
+  });
+
+  it('keeps the tab in the address, so ?tab=collections opens on Collections', async () => {
+    shelfApi();
+    renderApp('/?tab=collections');
+    expect(await screen.findByRole('tab', { name: /^Collections/ })).toHaveAttribute('aria-selected', 'true');
   });
 });
 
@@ -112,7 +168,8 @@ describe('deleting a book', () => {
     await waitFor(() => expect(screen.queryByRole('heading', { name: 'The Lantern Road' })).not.toBeInTheDocument());
     expect(screen.getByRole('heading', { name: 'Paper Moons' })).toBeInTheDocument();
     // The collection card refetches: it now holds one book.
-    const collections = screen.getByRole('region', { name: 'Your Collections' });
+    await userEvent.click(screen.getByRole('tab', { name: /^Collections/ }));
+    const collections = screen.getByRole('tabpanel', { name: /^Collections/ });
     expect(await within(collections).findByText('1 book')).toBeInTheDocument();
   });
 
@@ -140,7 +197,7 @@ describe('deleting a book', () => {
 });
 
 describe('pinned books', () => {
-  const shelfRegion = () => screen.getByRole('region', { name: 'Your Shelf' });
+  const shelfRegion = () => screen.getByRole('tabpanel', { name: /^Books/ });
   const titlesIn = (region: HTMLElement) => within(region).getAllByRole('article').map((card) => within(card).getByRole('heading').textContent);
 
   /** Three books, in the server's order (most recently read first). `PUT /books/:id/pin` updates the server state. */

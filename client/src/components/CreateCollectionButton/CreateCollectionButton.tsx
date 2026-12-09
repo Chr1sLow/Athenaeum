@@ -9,7 +9,7 @@ export function CreateCollectionButton() {
 
   return (
     <>
-      <Button variant="primary" icon={<Plus size={18} />} onClick={() => setOpen(true)}>
+      <Button variant="quiet" icon={<Plus size={16} />} onClick={() => setOpen(true)}>
         New collection
       </Button>
       {open && <CreateCollectionDialog onClose={() => setOpen(false)} />}

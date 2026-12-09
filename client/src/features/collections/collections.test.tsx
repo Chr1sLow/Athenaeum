@@ -32,8 +32,8 @@ describe('collections on the shelf', () => {
       'GET /books': { status: 200, body: SHELF },
       'GET /collections': { status: 200, body: [collectionSummary(), collectionSummary({ id: 'c2', name: 'Classics', bookCount: 1 })] },
     });
-    renderApp('/');
-    const section = await screen.findByRole('region', { name: 'Your Collections' });
+    renderApp('/?tab=collections');
+    const section = await screen.findByRole('tabpanel', { name: /^Collections/ });
     const links = await within(section).findAllByRole('link');
     expect(links.map((a) => [a.getAttribute('href'), a.textContent])).toEqual([
       ['/collections/c1', expect.stringContaining('Favorites')],
@@ -45,25 +45,25 @@ describe('collections on the shelf', () => {
 
   it('shows the covers of the books inside', async () => {
     mockSignedIn({ 'GET /books': { status: 200, body: SHELF }, 'GET /collections': { status: 200, body: [collectionSummary()] } });
-    renderApp('/');
-    const section = await screen.findByRole('region', { name: 'Your Collections' });
+    renderApp('/?tab=collections');
+    const section = await screen.findByRole('tabpanel', { name: /^Collections/ });
     const card = await within(section).findByRole('link');
     expect(within(card).getByRole('img', { name: 'Cover of Dune' })).toHaveAttribute('src', '/api/books/b1/cover');
   });
 
   it('invites you to make one when you have none yet', async () => {
     mockSignedIn({ 'GET /books': { status: 200, body: SHELF }, 'GET /collections': { status: 200, body: [] } });
-    renderApp('/');
-    const section = await screen.findByRole('region', { name: 'Your Collections' });
+    renderApp('/?tab=collections');
+    const section = await screen.findByRole('tabpanel', { name: /^Collections/ });
     expect(await within(section).findByText(/Group novels into collections/)).toBeInTheDocument();
-    expect(within(section).getByRole('button', { name: 'New collection' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'New collection' })).toBeInTheDocument();
   });
 
   it('is hidden while the shelf has no books', async () => {
     mockSignedIn({ 'GET /books': { status: 200, body: [] }, 'GET /collections': { status: 200, body: [] } });
     renderApp('/');
     await screen.findByRole('heading', { name: 'Your shelf is empty' });
-    expect(screen.queryByRole('region', { name: 'Your Collections' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('tab', { name: /^Collections/ })).not.toBeInTheDocument();
   });
 });
 
@@ -78,9 +78,9 @@ describe('creating a collection', () => {
   }
 
   async function openDialog() {
-    renderApp('/');
-    const section = await screen.findByRole('region', { name: 'Your Collections' });
-    await userEvent.click(await within(section).findByRole('button', { name: 'New collection' }));
+    renderApp('/?tab=collections');
+    await screen.findByRole('tabpanel', { name: /^Collections/ });
+    await userEvent.click(await screen.findByRole('button', { name: 'New collection' }));
     return screen.getByRole('dialog', { name: 'New collection' });
   }
 

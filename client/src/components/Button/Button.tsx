@@ -2,10 +2,13 @@ import type { ComponentPropsWithRef, ReactNode } from 'react';
 import { Link, type LinkProps } from 'react-router';
 import styles from './Button.module.scss';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'icon' | 'text';
+export type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'icon' | 'text' | 'quiet';
 
 interface ButtonLookProps {
-  /** `icon` is a square, icon-only button: give it an `aria-label`. `text` is accent-coloured text with no box. */
+  /**
+   * `icon` is a square, icon-only button: give it an `aria-label`. `text` is accent-coloured text with no box.
+   * `quiet` is warm-grey text with no box until hovered, for secondary actions beside a heading or tabs.
+   */
   variant?: ButtonVariant;
   size?: 'medium' | 'large';
   /** Stretch to the container's width. With `iconPosition="end"` the label and icon sit at opposite ends. */
@@ -25,6 +28,7 @@ const VARIANT_CLASS: Record<ButtonVariant, string | undefined> = {
   danger: styles.danger,
   icon: styles.iconOnly,
   text: styles.text,
+  quiet: styles.quiet,
 };
 
 function lookClasses({ variant = 'secondary', size = 'medium', fullWidth, iconPosition = 'start' }: ButtonLookProps) {

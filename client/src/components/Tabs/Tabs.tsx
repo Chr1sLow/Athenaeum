@@ -19,6 +19,11 @@ export interface TabsProps {
   aside?: ReactNode;
   /** Content of the selected tab. */
   children: ReactNode;
+  /**
+   * `boxed` (default): a filled strip over a rule, for many tabs (books in a collection).
+   * `plain`: large words with no fill or rule, where the tabs are the page's title (the shelf).
+   */
+  look?: 'boxed' | 'plain';
 }
 
 const KEY_STEP: Record<string, (i: number, n: number) => number> = {
@@ -29,7 +34,7 @@ const KEY_STEP: Record<string, (i: number, n: number) => number> = {
 };
 
 /** A scrollable strip of tabs over one panel. Arrow keys, Home and End move between tabs. */
-export function Tabs({ label, items, selectedId, onSelect, aside, children }: TabsProps) {
+export function Tabs({ label, items, selectedId, onSelect, aside, children, look = 'boxed' }: TabsProps) {
   const prefix = useId();
   const tabId = (id: string) => `${prefix}-tab-${id}`;
   const panelId = `${prefix}-panel`;
@@ -46,7 +51,7 @@ export function Tabs({ label, items, selectedId, onSelect, aside, children }: Ta
 
   return (
     <>
-      <div className={styles.bar}>
+      <div className={look === 'plain' ? `${styles.bar} ${styles.plain}` : styles.bar}>
         <div role="tablist" aria-label={label} className={styles.tabs} onKeyDown={onKeyDown}>
           {items.map((item) => {
             const selected = item.id === selectedId;

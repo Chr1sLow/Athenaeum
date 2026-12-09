@@ -92,7 +92,7 @@ components:
 
 # Design System: Athenaeum
 
-<!-- Scope: "Ink" is the replacement for the earlier grey + purple look. It is fully built on /login and /signup and in the app-wide tokens, header, Button (primary) and TextField. The shelf, book, collection, reader and admin pages inherit Ink colours through the tokens but have not been redesigned yet; their layouts are not Ink decisions. -->
+<!-- Scope: "Ink" is the replacement for the earlier grey + purple look. It is fully built on /login and /signup, on the shelf (/), and in the app-wide tokens, header, Button (primary, quiet), Tabs (plain) and TextField. The book, collection, reader and admin pages inherit Ink colours through the tokens but have not been redesigned yet; their layouts are not Ink decisions. -->
 
 ## Overview
 
@@ -181,7 +181,7 @@ Ink is flat. There are no elevation shadows; depth is tonal, one fill step at a 
 
 ## Shapes
 
-Gently rounded rectangles (8px) for fields, buttons and banners; small inner controls such as the password reveal button use 6px. No pills, no circles in Ink's built surfaces, no decorative borders.
+Gently rounded rectangles (8px) for fields, buttons and banners; small inner controls such as the password reveal button use 6px; book covers use 12px. No pills and no decorative borders. The one round shape is a control drawn on top of a cover (the "…" menu button and the pinned mark): a dark translucent disc reads on any cover art, where a rounded square would look like part of the picture. The account avatar is also round.
 
 ## Components
 
@@ -191,6 +191,7 @@ Quiet until it matters: one bright slab per screen.
 - **Primary:** off-white fill, near-black semibold label, 42px tall by default and 48px at the large size, full width in forms. Hover brightens the fill; the transition is 120ms.
 - **Focus:** the two-ring focus halo.
 - **Disabled:** 55% opacity, not-allowed cursor; the label changes to the pending text ("Logging in…").
+- **Quiet:** a secondary action beside a heading or tabs ("+ Add book", "+ New collection"). Borderless and transparent, 36px tall, a 16px plus icon and a 14px warm grey label; hover fills it with warm ash and turns the label off-white. Beside the shelf tabs it is pulled out by its own padding so the label lines up with the grid edge. At 560px and below it shrinks to a 36px icon-only square on a faint ash fill (the label stays for screen readers).
 - **Secondary, icon, text and danger variants** exist in the UI kit and take Ink colours from the tokens, but no Ink surface has used them yet; their shapes are not yet confirmed Ink decisions.
 
 ### Inputs / Fields
@@ -208,6 +209,12 @@ A single banner at the top of the form: oxblood wash, coral 14px text, 8px radiu
 ### Navigation
 - **Header:** transparent bar on the ground; "Athenaeum" wordmark in off-white semibold, left.
 - **Signed-out links:** "Log in" and "Sign up" as plain 15px text, 28px apart; the current page is off-white, the other warm grey, hover goes to off-white.
+
+### Tabs (plain)
+Where tabs are the page's title (the shelf's "Books · Collections"): 22px semibold words (19px at 560px and below), 28px apart, with no fill, rule or underline. The current tab is off-white and the others warm grey (hover lifts them to page text); a 14px regular warm grey count follows each label. The page's one action sits at the right end of the same row. The boxed tab strip (filled ash strip over a hairline) remains for long lists of tabs, such as the books in a collection.
+
+### Book card
+A 2:3 cover at 12px radius that lifts 2px on hover, then the title (15px off-white, two lines at most), then the author in page text with the percentage read right-aligned in warm grey tabular numerals. The cover carries no chips or labels: only a 3px progress line along its bottom edge once reading has started, a 24px pinned disc (overlay fill, off-white filled pin) in the top-left corner of pinned books, and the "…" menu disc top-right, shown on hover or focus (always on touch screens).
 
 ### Mode Switch Line
 One centred 14px line under the form: a warm grey question followed by an off-white semibold link ("New here? Create an account"), underlined only on hover with a 4px offset.

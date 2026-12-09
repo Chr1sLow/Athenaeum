@@ -73,6 +73,25 @@
   }
 }
 
+// Borderless warm-grey text with an icon: a secondary action that sits back until hovered ("+ Add book" on the shelf).
+.quiet {
+  height: 36px;
+  padding: 0 12px 0 10px;
+  gap: 6px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 14px;
+  transition:
+    background 120ms var(--ease),
+    color 120ms var(--ease);
+
+  &:hover:not(:disabled) {
+    background: var(--surface);
+    color: var(--text-strong);
+  }
+}
+
 .large {
   height: 48px;
 }
@@ -88,4 +107,25 @@
 
 .label {
   @include ellipsis;
+}
+
+// On phones a quiet button shrinks to its icon on a faint fill, so it fits beside the shelf tabs.
+// The label stays for screen readers.
+@include below(sm) {
+  .quiet:has(.icon) {
+    position: relative;
+    width: 36px;
+    padding: 0;
+    background: var(--surface);
+    color: var(--text);
+
+    .label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+  }
 }

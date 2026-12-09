@@ -89,11 +89,12 @@ client/src/
     #         Menu (icon button + dropdown of actions; `look="overlay"` on covers, `danger` items)
     # Book pieces: BookCover, GeneratedCover, BookDetails/ (book page + collection tabs), CollectionDialog/ (create + edit)
     # App shell: AppLayout, Header, AccountMenu, StatusBanner, NotFoundPage, UploadProvider (useUploads), UploadButton ("Add book": opens the file picker), UploadPanel
-    # Self-contained action buttons (no props; each opens its own flow): UploadButton, CreateCollectionButton (+ its private CreateCollectionDialog/)
+    # Self-contained action buttons (each opens its own flow; quiet by default): UploadButton (optional `variant="primary"`, used on the empty shelf), CreateCollectionButton (+ its private CreateCollectionDialog/)
   features/                  # one folder per feature; every component in it has its own subfolder (shelf/BookCard/BookCard.tsx)
     auth/                    # AuthPage, AuthForm, PasswordField, AuthModeSwitch, ResetPasswordHint, RequireAuth, GuestOnly
-    shelf/                   # ShelfPage (Your Collections, then Your Shelf with every book, pinned ones first),
-                             # BookCard, BookCardMenu ("…" on the cover → Pin/Unpin, Delete), CollectionsSection, CollectionCard, CollectionCoverMosaic, DropOverlay
+    shelf/                   # ShelfPage (Books · Collections tabs, `look="plain"`, tab in ?tab=; Books lists every book, pinned ones first),
+                             # BookCard (pin mark top left when pinned; author and % read under the title), BookCardMenu ("…" on the cover → Pin/Unpin, Delete),
+                             # CollectionsPanel (the Collections tab), CollectionCard, CollectionCoverMosaic, DropOverlay
     book/                    # BookPage
     collections/             # CollectionPage, CollectionActions, CollectionBookTabs, CollectionBookPanel, EditCollectionDialog, BackToShelfLink
     admin/                   # AdminPage (/admin, lazy-loaded): a Firestore-console layout, AdminBreadcrumbs over three Panes:

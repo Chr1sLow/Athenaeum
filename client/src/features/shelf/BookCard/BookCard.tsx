@@ -1,4 +1,5 @@
 import type { BookSummary } from '@athenaeum/shared';
+import { Pin } from 'lucide-react';
 import { Link } from 'react-router';
 import { BookCover } from '../../../components/BookCover/BookCover.tsx';
 import { ProgressBar } from '../../../components/ProgressBar/ProgressBar.tsx';
@@ -9,7 +10,7 @@ export interface BookCardProps {
   book: BookSummary;
 }
 
-/** A book on the shelf: cover with format and progress chips, title, author, last read. */
+/** A book on the shelf: cover (with a pin mark when pinned, and a progress line), title, then author and how far you've read. */
 export function BookCard({ book }: BookCardProps) {
   const percent = book.percent > 0 ? `${Math.max(1, Math.round(book.percent))}%` : null;
 
@@ -18,10 +19,11 @@ export function BookCard({ book }: BookCardProps) {
       <Link to={`/book/${book.id}`} className={styles.link}>
         <div className={styles.cover}>
           <BookCover book={book} />
-          <div className={styles.chips}>
-            <span className={`${styles.chip} ${styles[book.format]}`}>{book.format.toUpperCase()}</span>
-            {percent && <span className={styles.chip}>{percent}</span>}
-          </div>
+          {book.pinned && (
+            <span className={styles.pinned} role="img" aria-label="Pinned">
+              <Pin size={13} strokeWidth={2.25} fill="currentColor" aria-hidden />
+            </span>
+          )}
           {book.percent > 0 && <ProgressBar value={book.percent} variant="overlay" />}
         </div>
         <h3 className={styles.title}>{book.title}</h3>
@@ -30,7 +32,12 @@ export function BookCard({ book }: BookCardProps) {
       <div className={styles.menu}>
         <BookCardMenu book={book} />
       </div>
-      {book.author && <p className={styles.author}>{book.author}</p>}
+      {(book.author || percent) && (
+        <p className={styles.meta}>
+          {book.author && <span className={styles.author}>{book.author}</span>}
+          {percent && <span className={styles.percent}>{percent}</span>}
+        </p>
+      )}
     </article>
   );
 }

@@ -43,7 +43,7 @@ A private, self-hosted library for books you already own. The files, extracted t
 Built:
 - Email and password accounts, 30-day sliding sessions, signups that can be closed with `ALLOW_SIGNUP=false`.
 - EPUB and PDF import: chapters from the spine/TOC or detected, title/author/description, covers (declared, first picture, or a page-1 render), PDF footnotes, `「」` paragraph handling, illustration galleries. Original files are kept for download.
-- Shelf with Your Collections and Your Shelf sections (pinned books first on the shelf); generated covers for books without one; drag-and-drop upload with progress.
+- Shelf with Books and Collections tabs (pinned books first and marked with a pin); generated covers for books without one; drag-and-drop upload with progress.
 - Book page: Continue button, details, a chapter list with read/unread filters and per-chapter read marks.
 - Collections (a cover mosaic, a tab per book).
 - Reader: centered serif column, chapter title with word count and minutes, chapter drawer, prev/next and ←/→ keys, position saved per paragraph, chapter gallery and image viewer, fullscreen.
