@@ -1,11 +1,17 @@
 .switch {
-  margin: 24px 0 0;
+  margin: 28px 0 0;
+  color: var(--text-muted);
+  font-size: 14px;
   text-align: center;
 
   a {
     color: var(--text-strong);
-    text-decoration-color: var(--accent);
-    text-decoration-thickness: 2px;
+    font-weight: 600;
+    text-decoration: none;
     text-underline-offset: 4px;
+
+    &:hover {
+      text-decoration: underline;
+    }
   }
 }

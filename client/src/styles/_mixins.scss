@@ -33,7 +33,7 @@ $breakpoints: (
   white-space: nowrap;
 }
 
-// Small caps labels, like atsu's TYPE / STATUS / AUTHOR.
+// Small caps labels, like the book page's TYPE / PROGRESS / AUTHOR.
 @mixin eyebrow {
   color: var(--text-muted);
   font-size: 12px;

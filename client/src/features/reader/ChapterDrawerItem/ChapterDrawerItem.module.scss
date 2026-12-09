@@ -1,6 +1,6 @@
 @use '../../../styles/mixins' as *;
 
-// Rows styled like atsu's chapter list.
+// One row per chapter in the chapter panel.
 .row {
   display: flex;
   align-items: center;

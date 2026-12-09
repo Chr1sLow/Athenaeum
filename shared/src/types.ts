@@ -160,7 +160,7 @@ export interface ReaderSettings {
   continuousScroll: boolean;
 }
 
-/** Defaults measured from the atsu.moe reader. */
+/** Reader defaults: Site theme, 18px serif, line-height 1.6, 66 characters per line. */
 export const DEFAULT_READER_SETTINGS: ReaderSettings = {
   theme: 'site',
   font: 'serif',

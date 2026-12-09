@@ -60,7 +60,7 @@
   letter-spacing: 0.02em;
 }
 
-// Format colors, like atsu's Manga / Manhwa / Novel chips.
+// Format chip colors (PDF / EPUB / DOCX / TXT).
 @each $format in epub, pdf, docx, txt {
   .#{$format} {
     background: var(--format-#{$format});

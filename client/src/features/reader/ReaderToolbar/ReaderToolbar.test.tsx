@@ -12,7 +12,7 @@ function setFullscreenEnabled(enabled: boolean) {
 function renderToolbar() {
   return render(
     <MemoryRouter>
-      <ReaderToolbar bookId="b1" canOpenChapters onOpenChapters={vi.fn()} />
+      <ReaderToolbar bookId="b1" canOpenChapters visible onOpenChapters={vi.fn()} onPauseHide={vi.fn()} onResumeHide={vi.fn()} />
     </MemoryRouter>,
   );
 }

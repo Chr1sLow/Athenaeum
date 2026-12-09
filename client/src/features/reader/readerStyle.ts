@@ -1,7 +1,7 @@
 import type { ReaderFont, ReaderSettings, ReaderTheme } from '@athenaeum/shared';
 import type { CSSProperties } from 'react';
 
-/** Reader themes measured from atsu.moe: page background, body text, headings. */
+/** Reader themes: page background, body text, headings. */
 export const THEMES: Record<ReaderTheme, { bg: string; text: string; heading: string; muted: string; surface: string }> = {
   site: { bg: '#1d1e20', text: '#b8bcc0', heading: '#d9dcdf', muted: '#7d8186', surface: '#2a2b2e' },
   dim: { bg: '#1a1917', text: '#9d968b', heading: '#c4bdb2', muted: '#6f695f', surface: '#26241f' },
@@ -33,7 +33,7 @@ export function readerStyle(s: ReaderSettings): CSSProperties {
     '--r-size': `${s.size}px`,
     '--r-weight': s.weight,
     '--r-line-height': s.lineHeight,
-    // atsu's "66 chars" is a 554px column at 18px: about 0.466em per character.
+    // "66 chars" is a 554px column at 18px: about 0.466em per character.
     '--r-measure': `${Math.round(s.lineWidth * 0.4663 * 100) / 100}em`,
     '--r-letter-spacing': `${s.letterSpacing}px`,
     '--r-paragraph-spacing': `${s.paragraphSpacing}px`,

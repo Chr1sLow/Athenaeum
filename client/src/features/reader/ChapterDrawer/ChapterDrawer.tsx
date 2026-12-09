@@ -12,7 +12,7 @@ export interface ChapterDrawerProps {
   onClose(): void;
 }
 
-/** The panel that slides in from the right listing every chapter, like atsu's Chapters tab. Escape closes it. */
+/** The panel that slides in from the right listing every chapter. Escape closes it. */
 export function ChapterDrawer({ book, current, onClose }: ChapterDrawerProps) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const currentRef = useRef<HTMLAnchorElement>(null);

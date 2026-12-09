@@ -9,7 +9,7 @@ export interface BookCardProps {
   book: BookSummary;
 }
 
-/** A book on the shelf, like atsu.moe's cover cards: cover with format and progress chips, title, author, last read. */
+/** A book on the shelf: cover with format and progress chips, title, author, last read. */
 export function BookCard({ book }: BookCardProps) {
   const percent = book.percent > 0 ? `${Math.max(1, Math.round(book.percent))}%` : null;
 

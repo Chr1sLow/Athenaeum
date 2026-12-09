@@ -1,5 +1,6 @@
 import type { ChapterSummary } from '@athenaeum/shared';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
+import type { Ref } from 'react';
 import { Link } from 'react-router';
 import styles from './ChapterPager.module.scss';
 
@@ -10,15 +11,35 @@ export interface ChapterPagerProps {
   index: number;
   /** Marks the chapter read when you move on. */
   onFinish(): void;
+  ref?: Ref<HTMLElement>;
+  /** The copy that floats at the bottom of the screen and comes and goes with the toolbar. */
+  floating?: boolean;
+  /** Only for `floating`: while false it fades out and can't be clicked, focused or read out. */
+  visible?: boolean;
+  onPauseHide?(): void;
+  onResumeHide?(): void;
 }
 
 /** "Previous chapter" and "Next chapter" cards under the text, or "You've reached the end". */
-export function ChapterPager({ bookId, chapters, index, onFinish }: ChapterPagerProps) {
+export function ChapterPager({ bookId, chapters, index, onFinish, ref, floating = false, visible = false, onPauseHide, onResumeHide }: ChapterPagerProps) {
   const prev = chapters[index - 1];
   const next = chapters[index + 1];
 
+  const hidden = floating && !visible;
+  const className = [styles.pager, floating ? styles.floating : '', hidden ? styles.hidden : ''].filter(Boolean).join(' ');
+
   return (
-    <nav className={styles.pager} aria-label="Chapter navigation">
+    <nav
+      ref={ref}
+      className={className}
+      aria-label="Chapter navigation"
+      aria-hidden={hidden || undefined}
+      inert={hidden}
+      onMouseEnter={onPauseHide}
+      onMouseLeave={onResumeHide}
+      onFocus={onPauseHide}
+      onBlur={onResumeHide}
+    >
       {prev ? (
         <Link to={`/read/${bookId}/${index}`} className={styles.card}>
           <span className={styles.label}>

@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { Link } from 'react-router';
+import { Link, NavLink } from 'react-router';
 import { useMe } from '../../api/auth.ts';
 import { useFocusShortcut } from '../../lib/useFocusShortcut.ts';
 import { AccountMenu } from '../AccountMenu/AccountMenu.tsx';
@@ -40,12 +40,12 @@ export function Header({ search = true }: HeaderProps) {
 
         {!user && me.isSuccess && (
           <nav className={`${styles.actions} ${styles.pushRight}`} aria-label="Account">
-            <Link to="/login" className={styles.textLink}>
-              Login
-            </Link>
-            <Link to="/signup" className={styles.textLink}>
+            <NavLink to="/login" className={styles.textLink}>
+              Log in
+            </NavLink>
+            <NavLink to="/signup" className={styles.textLink}>
               Sign up
-            </Link>
+            </NavLink>
           </nav>
         )}
       </div>

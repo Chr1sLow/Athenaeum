@@ -12,7 +12,7 @@ export interface ChapterListItemProps {
   onToggleRead(read: boolean): void;
 }
 
-/** One chapter row, like atsu's: title on the left, length and a "read" checkbox on the right. */
+/** One chapter row: title on the left, length and a "read" checkbox on the right. */
 export function ChapterListItem({ bookId, chapter, current, onToggleRead }: ChapterListItemProps) {
   return (
     <li className={`${styles.row} ${chapter.read ? styles.isRead : ''}`}>

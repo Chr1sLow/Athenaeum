@@ -13,7 +13,7 @@ export interface BookDetailsProps {
 }
 
 /**
- * Everything about one book, modeled on atsu.moe's novel page: serif title, cover and actions on
+ * Everything about one book, laid out as a novel page: serif title, cover and actions on
  * the left, stats, facts, description and chapters on the right.
  */
 export function BookDetails({ book, headingLevel = 1 }: BookDetailsProps) {

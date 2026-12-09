@@ -50,6 +50,16 @@ button {
   box-shadow: var(--focus-ring);
 }
 
+::selection {
+  background: var(--selection);
+  color: var(--text-strong);
+}
+
+input,
+textarea {
+  caret-color: var(--text-strong);
+}
+
 .wrapper {
   width: 100%;
   max-width: calc(var(--wrapper) + 2 * var(--gutter));

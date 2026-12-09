@@ -1,6 +1,6 @@
 @use '../../../styles/mixins' as *;
 
-// atsu.moe's reader column: centered, about 66 characters wide, typography from the --r-* variables.
+// The reader column: centered, about 66 characters wide, typography from the --r-* variables.
 .chapter {
   max-width: var(--r-measure);
   margin: 0 auto;

@@ -5,7 +5,7 @@ export interface BookFactsProps {
   book: Pick<BookDetail, 'format' | 'chapters' | 'chapterCount' | 'author'>;
 }
 
-/** The TYPE / PROGRESS / AUTHOR row between two rules, like atsu's TYPE / STATUS / AUTHOR. */
+/** The TYPE / PROGRESS / AUTHOR row between two rules. */
 export function BookFacts({ book }: BookFactsProps) {
   const readCount = book.chapters.filter((c) => c.read).length;
   const facts: [label: string, value: string][] = [

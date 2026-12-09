@@ -1,8 +1,12 @@
 # Athenaeum
 
-A private reading app for novels. Users sign in with email + password, upload PDF, EPUB, DOCX or TXT files to their own bookshelf, and read them in a clean, customizable reflowed format modeled on the novel reader at atsu.moe (Atsumaru). There are no social features and no read-aloud. Everything (users, sessions, original files, extracted text, covers, reading progress, settings) is stored in a local PostgreSQL database that runs in Docker on this machine. Each user's data is scoped by `user_id`.
+A private reading app for novels. Users sign in with email + password, upload PDF, EPUB, DOCX or TXT files to their own bookshelf, and read them in a clean, customizable reflowed format. There are no social features and no read-aloud. Everything (users, sessions, original files, extracted text, covers, reading progress, settings) is stored in a local PostgreSQL database that runs in Docker on this machine. Each user's data is scoped by `user_id`.
 
-See `PLAN.md` for the build plan and design decisions.
+Project docs live next to this file in `.claude/`:
+
+- `.claude/PLAN.md`: the build plan, screens and design decisions
+- `.claude/DESIGN.md`: the "Ink" design system (colors, type, components, do's and don'ts)
+- `.claude/PRODUCT.md`: the product brief (users, purpose, positioning, constraints, principles)
 
 ## Stack
 
@@ -134,7 +138,10 @@ client/src/
 
 ## Design reference
 
-- UI font: Geist. Page background `#1D1E20`, body text `#B8BCC0`, headings `#F9F8F6`, raised surfaces/inputs `#313234`, radius 12px, accent purple (about `#7765E3`)
+The full design system is in `.claude/DESIGN.md`; this is the short version.
+
+- A UI redesign is under way ("Ink": plain, minimal, dark). Done so far: the shared color tokens and the log-in / sign-up pages. The other pages keep their old layouts until they're redesigned.
+- UI font: Geist. Ink palette: page background `#151413` (warm near-black), body text `#C9C4BB`, headings `#ECE8E0` (off-white), fields/raised surfaces `#201F1D`, muted text `#8F8A82`. No accent hue: primary buttons are off-white with dark text. Fields are filled with no border, 8px radius.
 - Header 80px tall, content width 1200px, 20px gutter
 - Reader text: serif stack `"Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif`, 18px, line-height 1.6, 16px paragraph spacing, measure about 66ch, centered column, bold 20px chapter title with a "N words · M min" line under it
 - Reader themes (bg / text): Site `#1D1E20/#B8BCC0`, Dim `#1A1917/#9D968B`, Sepia `#F4ECD8/#4A3F35`, Light `#FBFBFA/#2B2B2B`, Day `#E8E6E1/#3A3A38`, Night `#12161B/#A3B1BD`

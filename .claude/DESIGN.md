@@ -1,0 +1,231 @@
+---
+name: Athenaeum
+description: A private reading app for your own novels, drawn as a printed page in reverse.
+colors:
+  bg: "#151413"
+  surface: "#201f1d"
+  surface-hover: "#292826"
+  surface-sunken: "#1a1918"
+  border: "#2c2a28"
+  text: "#c9c4bb"
+  text-strong: "#ece8e0"
+  text-muted: "#8f8a82"
+  accent: "#ece8e0"
+  accent-hover: "#f7f4ee"
+  accent-contrast: "#151413"
+  selection: "rgb(236 232 224 / 0.22)"
+  danger: "#e5484d"
+  danger-bg: "#3a1d20"
+  danger-text: "#ff9592"
+typography:
+  headline:
+    fontFamily: "'Geist Variable', 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif"
+    fontSize: "36px"
+    fontWeight: 600
+    lineHeight: 1.1
+    letterSpacing: "-0.03em"
+  title:
+    fontFamily: "'Geist Variable', 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif"
+    fontSize: "18px"
+    fontWeight: 600
+    lineHeight: 1.5
+    letterSpacing: "-0.01em"
+  body:
+    fontFamily: "'Geist Variable', 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif"
+    fontSize: "16px"
+    fontWeight: 400
+    lineHeight: 1.5
+  label:
+    fontFamily: "'Geist Variable', 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif"
+    fontSize: "14px"
+    fontWeight: 400
+    lineHeight: 1.5
+  caption:
+    fontFamily: "'Geist Variable', 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif"
+    fontSize: "13px"
+    fontWeight: 400
+    lineHeight: 1.5
+rounded:
+  xs: "6px"
+  sm: "8px"
+spacing:
+  xs: "8px"
+  sm: "12px"
+  md: "16px"
+  lg: "20px"
+  xl: "28px"
+  2xl: "40px"
+components:
+  button-primary:
+    backgroundColor: "{colors.accent}"
+    textColor: "{colors.accent-contrast}"
+    rounded: "{rounded.sm}"
+    padding: "0 16px"
+    height: "48px"
+  button-primary-hover:
+    backgroundColor: "{colors.accent-hover}"
+    textColor: "{colors.accent-contrast}"
+  text-field:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.text-strong}"
+    rounded: "{rounded.sm}"
+    padding: "0 16px"
+    height: "48px"
+  text-field-hover:
+    backgroundColor: "{colors.surface-hover}"
+  text-field-focus:
+    backgroundColor: "{colors.surface-hover}"
+    textColor: "{colors.text-strong}"
+  field-label:
+    textColor: "{colors.text-muted}"
+    typography: "{typography.label}"
+  nav-link:
+    textColor: "{colors.text-muted}"
+  nav-link-current:
+    textColor: "{colors.text-strong}"
+  form-error:
+    backgroundColor: "{colors.danger-bg}"
+    textColor: "{colors.danger-text}"
+    rounded: "{rounded.sm}"
+    padding: "10px 14px"
+---
+
+# Design System: Athenaeum
+
+<!-- Scope: "Ink" is the replacement for the earlier grey + purple look. It is fully built on /login and /signup and in the app-wide tokens, header, Button (primary) and TextField. The shelf, book, collection, reader and admin pages inherit Ink colours through the tokens but have not been redesigned yet; their layouts are not Ink decisions. -->
+
+## Overview
+
+**Creative North Star: "Ink"**
+
+A printed page in reverse. The ground is a warm near-black, the type is a warm off-white, and there is no accent colour: the strongest thing on any screen is off-white ink, used for headings, typed text and the single primary action. Everything else steps down through warm greys. The world refuses the category default of a bordered card on grey with a coloured button and uppercase field labels.
+
+Density is low and the voice is quiet. A screen offers one thing to do, set in a narrow centred column with generous space above it; secondary text and inactive navigation sit back in warm grey until hovered or current. Depth comes from fill, never from lines or shadows: a field is a slightly lighter warm patch with no border, and focus is a halo, not an outline.
+
+One family (Geist) in two weights carries the whole interface. Motion is limited to short colour and fill fades.
+
+**Key Characteristics:**
+- Warm near-black ground, warm off-white ink, warm grey for everything secondary.
+- No hue in the interface chrome except danger red.
+- Geist only, regular (400) and semibold (600).
+- Filled, borderless fields with an 8px radius; the fill is the edge.
+- Focus is a two-ring halo: ground colour, then warm grey.
+- Flat: no shadows for elevation.
+
+## Colors
+
+A single warm neutral ramp from near-black to off-white, with red reserved for errors.
+
+### Primary
+- **Off-White Ink** (`accent`, same value as `text-strong`): the primary button fill, the current navigation item, the current tab and progress. It is the "accent" by brightness, not by hue. Hover lifts it to **Bright Ink** (`accent-hover`). Text on it is the ground colour (`accent-contrast`).
+
+### Neutral
+- **Warm Near-Black** (`bg`): the page ground everywhere, and the inner ring of the focus halo.
+- **Warm Ash** (`surface`): field fills and raised controls; one step above the ground.
+- **Lifted Ash** (`surface-hover`): hover and focus fill for fields and default buttons.
+- **Sunken Ash** (`surface-sunken`): fills that sit between ground and surface, such as a text button's hover.
+- **Hairline** (`border`): the 1px edge of default (secondary) buttons. Not used on fields.
+- **Page Text** (`text`): running body text.
+- **Off-White** (`text-strong`): headings, typed input text, the caret, the wordmark, emphasized links.
+- **Warm Grey** (`text-muted`): field labels, hints, inactive navigation, icon buttons at rest, and the outer ring of the focus halo.
+- **Ink Wash** (`selection`): text selection, off-white at 22% opacity.
+
+### Danger
+- **Signal Red** (`danger`): the edge of a destructive button on hover.
+- **Oxblood Wash** (`danger-bg`) with **Coral Text** (`danger-text`): the form error banner.
+
+### Named Rules
+**The No Hue Rule.** Interface chrome carries no colour except danger red. Emphasis comes from brightness: off-white beats warm grey. Book covers and illustrations are content and keep their own colour.
+
+**The Token-Only Rule.** Every colour is a CSS variable in `client/src/styles/tokens.scss`; no component stylesheet contains a hex value.
+
+## Typography
+
+**UI Font:** Geist (`@fontsource-variable/geist`, self-hosted), falling back to system-ui, -apple-system, Segoe UI, sans-serif.
+
+**Character:** A plain, slightly technical grotesque used in only two weights. Hierarchy is made with size, weight and the off-white/warm-grey split, never with capitals or letter-spacing.
+
+### Hierarchy
+- **Headline** (600, 36px, line-height 1.1, -0.03em; 30px at 560px and below): the one page title, centred and balanced ("Log in", "Create your account").
+- **Title** (600, 18px, -0.01em; 17px at 720px and below): the "Athenaeum" wordmark in the header.
+- **Body** (400, 16px, line-height 1.5): base text and input text. Input text is off-white.
+- **Navigation** (400, 15px): header text links.
+- **Label** (400, 14px): field labels in warm grey, sentence case; also the mode-switch line and the error banner.
+- **Caption** (400, 13px): field hints ("At least 8 characters.").
+
+### Named Rules
+**The Two Weights Rule.** Geist at 400 and 600 only. Semibold marks the page title, the wordmark, the primary button label and an inline action link; everything else is regular.
+
+**The Sentence Case Rule.** Labels, buttons and navigation are written in sentence case at normal tracking. No uppercase labels.
+
+## Layout
+
+Content sits in a centred wrapper of 1200px plus a 20px gutter on each side; the header is 80px tall (plus the top safe-area inset on installed phones) with the wordmark left and actions right.
+
+Task pages (sign in, sign up) use a single centred column at most 360px wide, optically centred in the space under the header: it fills the remaining viewport height minus 64px and adds 48px of bottom padding so it sits slightly above the true middle. At 560px and below the column starts near the top (32px down) instead, because the phone keyboard takes the lower half.
+
+Spacing rhythm inside a form: 8px between a label and its field, 20px between fields, 12px extra above the submit button, 40px under the page title (32px on phones), 28px above the trailing line. Header actions are 28px apart (20px at 720px and below).
+
+Breakpoints are max-width: 480, 560, 640 and 720px.
+
+## Elevation & Depth
+
+Ink is flat. There are no elevation shadows; depth is tonal, one fill step at a time (ground, then ash, then lifted ash on hover or focus). The only box-shadows are focus halos and the autofill repaint.
+
+### Shadow Vocabulary
+- **Focus halo** (`--focus-ring`: 2px of ground colour, then 2px of warm grey): keyboard focus on buttons, links and icon buttons.
+- **Field halo** (`--focus-ring-field`: 2px of ground colour, then a 1px warm grey hairline): keyboard focus on text fields, paired with the lifted fill.
+
+### Named Rules
+**The Fill Is the Edge Rule.** Fields have no border at rest; their lighter fill against the ground is the only boundary. A focused field gets a fill lift and a hairline halo, never a bright outline.
+
+## Shapes
+
+Gently rounded rectangles (8px) for fields, buttons and banners; small inner controls such as the password reveal button use 6px. No pills, no circles in Ink's built surfaces, no decorative borders.
+
+## Components
+
+### Buttons
+Quiet until it matters: one bright slab per screen.
+- **Shape:** gently rounded (8px).
+- **Primary:** off-white fill, near-black semibold label, 42px tall by default and 48px at the large size, full width in forms. Hover brightens the fill; the transition is 120ms.
+- **Focus:** the two-ring focus halo.
+- **Disabled:** 55% opacity, not-allowed cursor; the label changes to the pending text ("Logging in…").
+- **Secondary, icon, text and danger variants** exist in the UI kit and take Ink colours from the tokens, but no Ink surface has used them yet; their shapes are not yet confirmed Ink decisions.
+
+### Inputs / Fields
+- **Style:** filled warm ash, no border, 8px radius, 48px tall, 16px side padding, 16px off-white text, off-white caret.
+- **Label:** above the field, 14px warm grey, sentence case, 8px gap.
+- **Hover:** fill lifts to lifted ash.
+- **Focus:** lifted fill plus the hairline field halo (120ms).
+- **Autofill:** repainted with an inset fill so browsers never tint the field blue or yellow.
+- **Trailing control:** an optional icon button inside the right edge (the password show/hide eye), 34px square, warm grey turning off-white on hover; the input gains 52px of right padding.
+- **Hint:** 13px warm grey below the field.
+
+### Form Error
+A single banner at the top of the form: oxblood wash, coral 14px text, 8px radius, 10px by 14px padding. Messages are plain sentences.
+
+### Navigation
+- **Header:** transparent bar on the ground; "Athenaeum" wordmark in off-white semibold, left.
+- **Signed-out links:** "Log in" and "Sign up" as plain 15px text, 28px apart; the current page is off-white, the other warm grey, hover goes to off-white.
+
+### Mode Switch Line
+One centred 14px line under the form: a warm grey question followed by an off-white semibold link ("New here? Create an account"), underlined only on hover with a 4px offset.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** take every colour from the CSS variables in `tokens.scss`.
+- **Do** make the one primary action an off-white button with a near-black label; keep everything else in warm grey or off-white text.
+- **Do** draw fields as borderless warm ash fills at 8px radius, with a plain sentence-case label above.
+- **Do** show focus with the two-ring halo (ground, then warm grey).
+- **Do** keep transitions to short colour and fill fades (120ms, `--ease`).
+- **Do** give phones their own placement: start task columns near the top rather than centring under a keyboard.
+
+### Don't:
+- **Don't** introduce an accent hue; emphasis is brightness.
+- **Don't** put a border or a bright outline on a text field.
+- **Don't** use uppercase or letter-spaced labels.
+- **Don't** add a third font weight or a second UI family.
+- **Don't** use shadows to lift cards or panels.
+- **Don't** wrap a single-task form in a bordered card.

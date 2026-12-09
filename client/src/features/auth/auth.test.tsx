@@ -20,9 +20,22 @@ describe('route guard', () => {
     const { router } = renderApp('/');
     expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/login');
-    expect(screen.getByRole('link', { name: 'Login' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Sign up' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Log in' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Sign up' })).not.toHaveAttribute('aria-current');
     expect(screen.queryByPlaceholderText('Search')).not.toBeInTheDocument();
+  });
+});
+
+describe('auth pages', () => {
+  it('shows only the form and a link to the other page', async () => {
+    mockApi();
+    renderApp('/login');
+    await screen.findByRole('heading', { name: 'Log in' });
+    expect(screen.getByLabelText('Email')).toBeInTheDocument();
+    expect(screen.getByLabelText('Password')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Log in' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Create an account' })).toHaveAttribute('href', '/signup');
+    expect(screen.queryByText(/forgot your password/i)).not.toBeInTheDocument();
   });
 
   it('remembers the page you wanted and returns you there after logging in', async () => {

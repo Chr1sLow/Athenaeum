@@ -15,10 +15,9 @@
 .logo {
   flex-shrink: 0;
   color: var(--text-strong);
-  font-size: 22px;
+  font-size: 18px;
   font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
+  letter-spacing: -0.01em;
   text-decoration: none;
 }
 
@@ -33,23 +32,23 @@
   display: flex;
   flex-shrink: 0;
   align-items: center;
-  gap: 16px;
+  gap: 28px;
 }
 
 .pushRight {
   margin-left: auto;
 }
 
+// Log in / Sign up: grey, with the page you're on in full ink.
 .textLink {
-  color: var(--text-strong);
-  font-size: 16px;
-  text-decoration: underline;
-  text-decoration-color: var(--accent);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 6px;
+  color: var(--text-muted);
+  font-size: 15px;
+  text-decoration: none;
+  transition: color 120ms var(--ease);
 
-  &:hover {
-    color: var(--accent-hover);
+  &:hover,
+  &[aria-current='page'] {
+    color: var(--text-strong);
   }
 }
 
@@ -59,10 +58,10 @@
   }
 
   .logo {
-    font-size: 18px;
+    font-size: 17px;
   }
 
   .actions {
-    gap: 10px;
+    gap: 20px;
   }
 }

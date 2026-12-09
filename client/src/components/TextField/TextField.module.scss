@@ -1,42 +1,63 @@
-@use '../../styles/mixins' as *;
-
 .field {
   display: grid;
-  gap: 6px;
+  gap: 8px;
 }
 
 .label {
-  @include eyebrow;
+  color: var(--text-muted);
+  font-size: 14px;
+  font-weight: 400;
 }
 
 .control {
   position: relative;
 }
 
+// A filled field with no border: the fill is the edge. Focus lightens the fill and adds a hairline.
 .input {
   width: 100%;
-  height: 46px;
-  padding: 0 14px;
-  // border: 1px solid var(--border);
-  // border-radius: var(--radius-sm);
+  height: 48px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  outline: none;
   background: var(--surface);
   color: var(--text-strong);
   font-size: 16px;
+  transition:
+    background 120ms var(--ease),
+    box-shadow 120ms var(--ease);
 
-  &:focus {
-    outline: none;
-    box-shadow: none;
+  &:hover {
+    background: var(--surface-hover);
+  }
+
+  &:focus-visible {
+    background: var(--surface-hover);
+    box-shadow: var(--focus-ring-field);
+  }
+
+  // Browsers paint autofilled fields light blue or yellow; keep them in the palette.
+  &:-webkit-autofill {
+    box-shadow: inset 0 0 0 48px var(--surface);
+    -webkit-text-fill-color: var(--text-strong);
+  }
+
+  &:-webkit-autofill:focus-visible {
+    box-shadow:
+      inset 0 0 0 48px var(--surface-hover),
+      var(--focus-ring-field);
   }
 
   .hasTrailing & {
-    padding-right: 46px;
+    padding-right: 52px;
   }
 }
 
 .trailing {
   position: absolute;
   top: 50%;
-  right: 6px;
+  right: 7px;
   display: grid;
   transform: translateY(-50%);
 }

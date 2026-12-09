@@ -11,6 +11,19 @@
   padding: 4px;
   border-radius: var(--radius);
   background: var(--r-surface);
+
+  opacity: 1;
+  transition: opacity 200ms ease;
+
+  &:focus-within {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+.hidden {
+  opacity: 0;
+  pointer-events: none;
 }
 
 // Buttons and links share one look, in the reader theme's colors.

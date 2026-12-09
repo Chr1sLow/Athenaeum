@@ -18,6 +18,7 @@ backups/
 # Claude Code: CLAUDE.md is shared, personal settings are not
 .claude/settings.local.json
 .playwright-mcp/
+.impeccable/
 
 .DS_Store
 Thumbs.db

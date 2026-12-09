@@ -1,6 +1,6 @@
 import { type RefObject, useEffect } from 'react';
 
-/** Ctrl/⌘ + `key` focuses the referenced input (like atsu.moe's Ctrl K search). */
+/** Ctrl/⌘ + `key` focuses the referenced input (e.g. Ctrl K for search). */
 export function useFocusShortcut(ref: RefObject<HTMLInputElement | null>, key: string) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

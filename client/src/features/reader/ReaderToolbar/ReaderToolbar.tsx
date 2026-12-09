@@ -7,15 +7,25 @@ export interface ReaderToolbarProps {
   bookId: string;
   /** False until the book has loaded. */
   canOpenChapters: boolean;
+  visible: boolean;
   onOpenChapters(): void;
+  onPauseHide(): void;
+  onResumeHide(): void;
 }
 
-/** atsu's vertical icon rail in the top-right corner: chapters, full screen, book details, home. */
-export function ReaderToolbar({ bookId, canOpenChapters, onOpenChapters }: ReaderToolbarProps) {
+/** The vertical icon rail in the top-right corner: chapters, full screen, book details, home. */
+export function ReaderToolbar({ bookId, canOpenChapters, visible, onOpenChapters, onPauseHide, onResumeHide }: ReaderToolbarProps) {
   const { fullscreen, supported, toggleFullscreen } = useFullscreen();
 
   return (
-    <nav className={styles.toolbar} aria-label="Reader">
+    <nav
+      className={`${styles.toolbar} ${visible ? '' : styles.hidden}`}
+      aria-label="Reader"
+      onMouseEnter={onPauseHide}
+      onMouseLeave={onResumeHide}
+      onFocus={onPauseHide}
+      onBlur={onResumeHide}
+    >
       <button type="button" className={styles.item} onClick={onOpenChapters} aria-label="Chapters" disabled={!canOpenChapters}>
         <List size={18} />
       </button>

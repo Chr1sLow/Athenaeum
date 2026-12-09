@@ -2,25 +2,23 @@
 
 ## What we're building
 
-A private web app for reading your own novels. You sign in with your email and a password, upload PDF, EPUB, Word (.docx) or .txt files, and they land on **your** bookshelf. You read them in the same clean, adjustable format as the atsu.moe novel reader.
+A private web app for reading your own novels. You sign in with your email and a password, upload PDF, EPUB, Word (.docx) or .txt files, and they land on **your** bookshelf. You read them in a clean, adjustable reflowed format.
 
-Everything is stored in a **PostgreSQL database running on your own computer** (in Docker) and belongs to the signed-in account: the original files, the extracted text, covers, reading progress, and reader settings. Each person who signs in sees only their own books. There are no comments, ratings, or Discord, and nothing is sent to outside services.
+Everything is stored in a **PostgreSQL database running on your own computer** (in Docker) and belongs to the signed-in account: the original files, the extracted text, covers, reading progress, and reader settings. Each person who signs in sees only their own books. There are no comments, ratings, or read-aloud, and nothing is sent to outside services.
 
-## What I found on atsu.moe
+## Screens
 
-I opened the home page, a novel's detail page, and a chapter with the reader settings panel open.
-
-| atsu.moe screen | What Athenaeum keeps | What gets dropped |
-|---|---|---|
-| **Home**: dark header (logo, search with a Ctrl K hint, **Login / Sign up** links), "Hot Updates" grid of rounded cover cards with title + "2h ago" | **Bookshelf**: same header with the same Login / Sign up links. When you're signed in, they become an account menu. Same grid, shown as "Continue Reading" plus "All Books", with a progress bar on each card | Discord, ratings, view counts |
-| **Novel page**: big serif title, cover on the left with a purple "Continue" button, tag chip, Type/Status/Author row, synopsis, chapter list with Overview/All/Read/Unread tabs, sort arrows, and a checkbox per row | **Book page**: same layout. Type = PDF/EPUB/DOCX/TXT, Author, chapter/word count, description (when the file has one), chapter list with read/unread filters, sort, and mark-as-read checkboxes. Rate is dropped; Bookmark becomes "Edit details / Download original / Delete" | Comments, rate, views |
-| **Reader**: centered serif column, chapter title + "944 words · 4 min", a vertical icon toolbar on the right edge | **Reader**: same column and title block. Toolbar: Settings, Fullscreen, Book info, Home | Comments, per-paragraph comment and listen buttons, read-aloud |
-| **Settings panel** (slides in from the right): Settings and Chapters tabs, prev/next chapter control, Theme (Site, Dim, Sepia, Light, Day, Night), Font (Serif, Georgia, Geist Serif, Sans, Lucida, Legible), sliders for Size 14–28px, Weight, Line height 1.4–2.2, Line width 40–100 chars, Letter spacing 0–2px, Paragraph spacing 4–40px, Justify / Indent toggles, Progress indicator (Percent / Chapter), Continuous scroll | **All of it**, with the same ranges and defaults. Settings are saved to your account, so they follow you to any browser where you sign in | Comments tab, chapter-comments options, voice/speed (read-aloud) |
+| Screen | What it has |
+|---|---|
+| **Bookshelf** | Dark header (logo, search with a Ctrl K hint, **Log in / Sign up** links that become an account menu when you're signed in). A grid of rounded cover cards with title and "last read 2h ago", shown as "Continue Reading" plus "All Books", with a progress bar on each card |
+| **Book page** | Big serif title, cover on the left with a "Continue" button, a Type / Progress / Author row (Type = PDF/EPUB/DOCX/TXT), chapter/word count, description (when the file has one), and a chapter list with read/unread filters, sort, and mark-as-read checkboxes. Actions: Edit details / Download original / Delete |
+| **Reader** | Centered serif column, chapter title + "944 words · 4 min", and a vertical icon toolbar on the right edge: Settings, Fullscreen, Book info, Home |
+| **Settings panel** (slides in from the right) | Settings and Chapters tabs, prev/next chapter control, Theme (Site, Dim, Sepia, Light, Day, Night), Font (Serif, Georgia, Geist Serif, Sans, Lucida, Legible), sliders for Size 14–28px, Weight, Line height 1.4–2.2, Line width 40–100 chars, Letter spacing 0–2px, Paragraph spacing 4–40px, Justify / Indent toggles, Progress indicator (Percent / Chapter), Continuous scroll. Settings are saved to your account, so they follow you to any browser where you sign in |
 
 ## Features
 
 1. **Accounts**
-   - **Sign up** with email + password (minimum 8 characters), and **Sign in** / **Sign out**. These pages use atsu-style centered cards on the dark background.
+   - **Sign up** with email + password (minimum 8 characters), and **Sign in** / **Sign out**. These pages use a centered form on the dark background.
    - Every page except sign-in and sign-up requires an account. If you're signed out, you're sent to sign in, then returned to the page you wanted.
    - You stay signed in for 30 days, and each visit extends that.
    - **Account page**: change email, change password, sign out of all devices, delete your account (and all your books, after a confirmation).
@@ -38,12 +36,12 @@ I opened the home page, a novel's detail page, and a chapter with the reader set
    - The original file is kept in the database, so you can download it later from the book page.
    - You can edit the title and author afterwards.
 3. **Bookshelf**
-   - Cover grid like the atsu home page: rounded corners, a format chip on the cover (PDF / EPUB / DOCX / TXT where atsu shows Manga/Novel), a percent-read badge, title, and "last read 2h ago".
+   - Cover grid: rounded corners, a format chip on the cover (PDF / EPUB / DOCX / TXT), a percent-read badge, title, and "last read 2h ago".
    - A "Continue Reading" row on top and "All Books" below. Sort by recently read, recently added, or title. The header search filters the shelf (Ctrl K focuses it).
    - Books without a cover get a generated typographic cover. Covers fill the card's whole 2:3 cover area (`object-fit: cover`).
-4. **Book page**: the atsu novel-page layout described above.
+4. **Book page**: the layout described under Screens above.
 5. **Reader**
-   - Renders the normalized chapter text in the atsu column style. Every setting in the panel above is backed by CSS variables, so changes apply instantly.
+   - Renders the normalized chapter text in a centered reading column. Every setting in the panel above is backed by CSS variables, so changes apply instantly.
    - Chapters tab in the panel (searchable list, current chapter highlighted), prev/next buttons, and the ← / → keys to change chapters.
    - **Continuous scroll** (on: chapters load one after another as you scroll; off: one chapter per page with Next/Prev at the bottom).
    - Remembers your exact position (chapter + paragraph). Progress is saved to your account a couple of seconds after you stop scrolling and when you leave the page, and restored when you reopen the book on any device. Chapters you finish get marked read automatically.
@@ -68,7 +66,7 @@ I opened the home page, a novel's detail page, and a chapter with the reader set
 
 **Why parse on the server?** The original file has to reach the database anyway, so one upload does both jobs. It also keeps the heavy PDF/EPUB/DOCX libraries out of the browser bundle and puts the importer logic behind one tested function.
 
-**Why build our own EPUB parser instead of using epub.js?** epub.js renders the book's own HTML and CSS inside an iframe, so the book's styles fight our typography settings. Taking the text out and rendering it ourselves is what gives every book the identical atsu look, and that's the point of this app.
+**Why build our own EPUB parser instead of using epub.js?** epub.js renders the book's own HTML and CSS inside an iframe, so the book's styles fight our typography settings. Taking the text out and rendering it ourselves is what gives every book the same look, and that's the point of this app.
 
 **Why reflow PDFs?** A PDF is a fixed page layout. Showing the pages as-is would just be another PDF viewer with the formatting you don't like. Reflowing loses images and fancy layout, but it gives the clean column for text-heavy novels.
 
@@ -163,11 +161,11 @@ Each step ends with something you can run and look at.
 
 1. ✅ **Scaffold** (done 2026-11-22): npm workspaces (client/server/shared), `docker-compose.yml`, `.env.example`, Fastify server with a `/api/health` route that checks the DB, Drizzle schema + first migration, Vite client with routing, design tokens, fonts, header, empty shelf.
 2. ✅ **Accounts** (done 2026-11-22): signup/login/logout/me routes, session cookies, origin check, rate limit, sign-in/sign-up pages, route guard, header account menu, `user:reset-password` script. Tests: login works, wrong password fails, expired sessions are rejected and near-expiry ones renewed, only token hashes are stored, cross-site requests are blocked. The "user B can't see user A's books" tests move to step 3, since that's when the first book routes exist.
-3. ✅ **EPUB + PDF import** (done 2026-11-22, built test-first): EPUB and PDF parsers, the books API (upload, list, detail, chapter, cover, images, original file, progress, read flags, delete), upload from the header button, the empty-shelf button or drag-and-drop, an upload progress panel, and the atsu-style cover grid. Each account's books are isolated, with tests for every route. Checked against a real Project Gutenberg EPUB and a printed PDF of the same book: both give the same 12 chapters.
-4. ✅ **Reader core** (done 2026-11-22): the atsu reading column (Site theme, measured typography, 554px measure), title + "N words · M min", chapter panel, prev/next links and ←/→ keys, chapters marked read on finishing, position saved while you scroll and restored when you return. The reader's toolbar links back to the book page.
+3. ✅ **EPUB + PDF import** (done 2026-11-22, built test-first): EPUB and PDF parsers, the books API (upload, list, detail, chapter, cover, images, original file, progress, read flags, delete), upload from the header button, the empty-shelf button or drag-and-drop, an upload progress panel, and the cover grid. Each account's books are isolated, with tests for every route. Checked against a real Project Gutenberg EPUB and a printed PDF of the same book: both give the same 12 chapters.
+4. ✅ **Reader core** (done 2026-11-22): the reading column (Site theme, measured typography, 554px measure), title + "N words · M min", chapter panel, prev/next links and ←/→ keys, chapters marked read on finishing, position saved while you scroll and restored when you return. The reader's toolbar links back to the book page.
 5. **Settings panel**: all themes, fonts, sliders, toggles, Chapters tab, settings saved to your account. (The reader already reads every value from CSS variables, so this step only adds the panel and the settings API.)
 6. **DOCX and TXT import**: reuse `domToBlocks` (DOCX via mammoth's HTML) and the PDF importer's chapter detection.
-7. ◐ **Book page** (mostly done 2026-11-22, built test-first). Shelf cards open `/book/:id`, an atsu-style novel page with:
+7. ◐ **Book page** (mostly done 2026-11-22, built test-first). Shelf cards open `/book/:id`, a book page with:
    - the serif title, the cover, and a Start reading / Continue button that follows saved progress
    - Download original
    - stats and a TYPE / PROGRESS / AUTHOR row, plus the description

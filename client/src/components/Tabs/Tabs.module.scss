@@ -1,6 +1,6 @@
 @use '../../styles/mixins' as *;
 
-// A scrollable strip like atsu's chapter-list tabs, with room for a control beside it.
+// A scrollable strip of tabs, with room for a control beside it.
 .bar {
   display: flex;
   flex-wrap: wrap;

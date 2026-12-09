@@ -1,9 +1,11 @@
 import type { Chapter } from '@athenaeum/shared';
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { chapter, detail } from '../../test/books.ts';
+import { installFakeIntersectionObserver, setInView } from '../../test/fakeIntersectionObserver.ts';
 import { callsTo, mockSignedIn, renderApp } from '../../test/render.tsx';
+import toolbarStyles from './ReaderToolbar/ReaderToolbar.module.scss';
 
 function readerApi(opts: { chapters?: Record<number, Chapter>; progress?: object | null; read?: boolean[] } = {}) {
   const book = detail({
@@ -25,7 +27,23 @@ function readerApi(opts: { chapters?: Record<number, Chapter>; progress?: object
 beforeEach(() => {
   Element.prototype.scrollIntoView = vi.fn();
   window.scrollTo = vi.fn() as never;
+  Object.defineProperty(window, 'scrollY', { configurable: true, value: 0 });
+  installFakeIntersectionObserver();
 });
+
+/** The previous / next cards at the end of the chapter text (always there). */
+const endPager = () => within(screen.getByRole('article')).getByRole('navigation', { name: 'Chapter navigation' });
+
+/** The copy of those cards floating at the bottom of the screen, or undefined while it is hidden. */
+const floatingPager = () =>
+  screen.queryAllByRole('navigation', { name: 'Chapter navigation' }).find((nav) => !nav.closest('article'));
+
+const toolbar = () => screen.getByRole('navigation', { name: 'Reader' });
+
+function scrollPageTo(y: number) {
+  Object.defineProperty(window, 'scrollY', { configurable: true, value: y });
+  fireEvent.scroll(window);
+}
 
 describe('reader: chapter text', () => {
   it('shows the chapter title, its length and reading time, then the text', async () => {
@@ -164,7 +182,8 @@ describe('reader: moving between chapters', () => {
     const { router } = renderApp('/read/b1/1');
     await screen.findByRole('heading', { level: 1, name: 'The Arrival' });
 
-    await userEvent.click(screen.getByRole('link', { name: /Next chapter/ }));
+    // The floating pager has the same link; use the one at the end of the text.
+    await userEvent.click(within(endPager()).getByRole('link', { name: /Next chapter/ }));
     expect(await screen.findByRole('heading', { level: 1, name: 'The Storm' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/read/b1/2');
     await waitFor(() => expect(callsTo(api, 'PUT /books/b1/chapters/0/read')).toEqual([{ read: true }]));
@@ -235,6 +254,62 @@ describe('reader: moving between chapters', () => {
     renderApp('/read/b1/2');
     await screen.findByRole('heading', { level: 1, name: 'The Storm' });
     expect(screen.getByRole('link', { name: 'Book details' })).toHaveAttribute('href', '/book/b1');
+  });
+});
+
+describe('reader: toolbar and floating pager', () => {
+  it('hides the toolbar and the floating pager when you scroll, and shows them again when you tap the page', async () => {
+    readerApi();
+    renderApp('/read/b1/1');
+    await screen.findByText('She walked on.');
+    expect(floatingPager()).toBeDefined();
+    expect(toolbar()).not.toHaveClass(toolbarStyles.hidden!);
+
+    // A nudge (a tap that moves the page a few pixels) doesn't count as scrolling.
+    scrollPageTo(10);
+    expect(floatingPager()).toBeDefined();
+    expect(toolbar()).not.toHaveClass(toolbarStyles.hidden!);
+
+    scrollPageTo(400);
+    expect(floatingPager()).toBeUndefined();
+    expect(toolbar()).toHaveClass(toolbarStyles.hidden!);
+
+    await userEvent.click(screen.getByText('She walked on.'));
+    expect(floatingPager()).toBeDefined();
+    expect(toolbar()).not.toHaveClass(toolbarStyles.hidden!);
+
+    scrollPageTo(200);
+    expect(floatingPager()).toBeUndefined();
+    expect(toolbar()).toHaveClass(toolbarStyles.hidden!);
+  });
+
+  it('keeps the toolbar up while the chapter panel is open, even if the page scrolls', async () => {
+    readerApi();
+    renderApp('/read/b1/1');
+    await screen.findByText('She walked on.');
+    await userEvent.click(screen.getByRole('button', { name: 'Chapters' }));
+
+    scrollPageTo(400);
+    expect(toolbar()).not.toHaveClass(toolbarStyles.hidden!);
+  });
+
+  it('hides the floating pager while the pager at the end of the chapter is on screen', async () => {
+    readerApi();
+    renderApp('/read/b1/1');
+    await screen.findByText('She walked on.');
+    expect(floatingPager()).toBeDefined();
+
+    act(() => setInView(endPager(), true));
+    expect(floatingPager()).toBeUndefined();
+    // Only the pager: the toolbar has nothing to duplicate down there.
+    expect(toolbar()).not.toHaveClass(toolbarStyles.hidden!);
+
+    // Tapping the page brings back the toolbar, not a second copy of the cards.
+    await userEvent.click(screen.getByText('She walked on.'));
+    expect(floatingPager()).toBeUndefined();
+
+    act(() => setInView(endPager(), false));
+    expect(floatingPager()).toBeDefined();
   });
 });
 
