@@ -56,6 +56,7 @@ export function collectionSummary(over: Partial<CollectionSummary> = {}): Collec
     id: 'c1',
     name: 'Favorites',
     bookCount: 2,
+    bookIds: ['b1', 'b2'],
     previewBooks: [
       { id: 'b1', title: 'Dune', hasCover: true },
       { id: 'b2', title: 'Emma', hasCover: false },

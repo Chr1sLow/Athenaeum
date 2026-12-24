@@ -1,5 +1,6 @@
 import type { BookSummary } from '@athenaeum/shared';
 import { useState } from 'react';
+import { searchBooks } from '../../../lib/bookSearch.ts';
 import { SearchField } from '../../SearchField/SearchField.tsx';
 import { BookPickerItem } from '../BookPickerItem/BookPickerItem.tsx';
 import styles from './BookPicker.module.scss';
@@ -10,15 +11,10 @@ export interface BookPickerProps {
   onToggle(bookId: string): void;
 }
 
-function matching(books: BookSummary[], filter: string) {
-  const q = filter.trim().toLowerCase();
-  return q ? books.filter((b) => b.title.toLowerCase().includes(q) || b.author?.toLowerCase().includes(q)) : books;
-}
-
 /** A filterable checklist of the shelf's books, with a "N selected" count. */
 export function BookPicker({ books, selected, onToggle }: BookPickerProps) {
   const [filter, setFilter] = useState('');
-  const visible = matching(books, filter);
+  const visible = searchBooks(books, filter);
 
   return (
     <div className={styles.picker}>

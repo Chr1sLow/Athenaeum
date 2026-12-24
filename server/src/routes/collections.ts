@@ -62,7 +62,8 @@ async function summaries(db: Db, userId: string, ids?: string[]): Promise<Collec
   );
 
   const previews = new Map<string, CollectionSummary['previewBooks']>();
-  const previewRows = await db
+  const memberIds = new Map<string, string[]>();
+  const bookRows = await db
     .select({
       collectionId: collectionBooks.collectionId,
       id: books.id,
@@ -73,7 +74,10 @@ async function summaries(db: Db, userId: string, ids?: string[]): Promise<Collec
     .innerJoin(books, eq(books.id, collectionBooks.bookId))
     .where(inArray(collectionBooks.collectionId, collectionIds))
     .orderBy(desc(collectionBooks.addedAt), desc(books.addedAt));
-  for (const { collectionId, ...book } of previewRows) {
+  for (const { collectionId, ...book } of bookRows) {
+    const ids = memberIds.get(collectionId) ?? [];
+    ids.push(book.id);
+    memberIds.set(collectionId, ids);
     const list = previews.get(collectionId) ?? [];
     if (list.length < PREVIEW_COUNT) list.push(book);
     previews.set(collectionId, list);
@@ -83,6 +87,7 @@ async function summaries(db: Db, userId: string, ids?: string[]): Promise<Collec
     id: r.id,
     name: r.name,
     bookCount: counts.get(r.id) ?? 0,
+    bookIds: memberIds.get(r.id) ?? [],
     previewBooks: previews.get(r.id) ?? [],
     createdAt: r.createdAt.toISOString(),
   }));

@@ -9,6 +9,7 @@ import { PageSkeleton } from '../../../components/PageSkeleton/PageSkeleton.tsx'
 import { type TabItem, Tabs } from '../../../components/Tabs/Tabs.tsx';
 import { UploadButton } from '../../../components/UploadButton/UploadButton.tsx';
 import { useUploads } from '../../../components/UploadProvider/UploadProvider.tsx';
+import { searchBooks, searchCollections } from '../../../lib/bookSearch.ts';
 import { useDocumentTitle } from '../../../lib/useDocumentTitle.ts';
 import { useFileDrop } from '../../../lib/useFileDrop.ts';
 import { BookCard } from '../BookCard/BookCard.tsx';
@@ -18,7 +19,8 @@ import styles from './ShelfPage.module.scss';
 
 /**
  * The home page: Books (pinned first) and Collections as two tabs, with the matching "add" action
- * beside them. The tab lives in the address (?tab=collections). Drop files anywhere to add them.
+ * beside them. The tab and the header's search live in the address (?tab=collections&q=dune); a
+ * search filters both tabs, and their counts. Drop files anywhere to add them.
  */
 export function ShelfPage() {
   const books = useBooks();
@@ -31,12 +33,21 @@ export function ShelfPage() {
 
   const list = books.data ?? [];
   const shelf = [...list.filter((book) => book.pinned), ...list.filter((book) => !book.pinned)];
+  const query = params.get('q') ?? '';
+  const foundBooks = searchBooks(shelf, query);
+  const foundCollections = collections.data && searchCollections(collections.data, list, query);
   const tab = params.get('tab') === 'collections' ? 'collections' : 'books';
   const tabs: TabItem[] = [
-    { id: 'books', label: 'Books', count: list.length },
-    { id: 'collections', label: 'Collections', ...(collections.data && { count: collections.data.length }) },
+    { id: 'books', label: 'Books', count: foundBooks.length },
+    { id: 'collections', label: 'Collections', ...(foundCollections && { count: foundCollections.length }) },
   ];
-  const selectTab = (id: string) => setParams(id === 'collections' ? { tab: id } : {}, { replace: true });
+
+  function selectTab(id: string) {
+    const next = new URLSearchParams(params);
+    if (id === 'collections') next.set('tab', id);
+    else next.delete('tab');
+    setParams(next, { replace: true });
+  }
 
   return (
     <div className={styles.page} {...dropHandlers}>
@@ -62,14 +73,14 @@ export function ShelfPage() {
           onSelect={selectTab}
           aside={tab === 'books' ? <UploadButton /> : <CreateCollectionButton />}
         >
-          {tab === 'books' ? (
+          {tab === 'collections' && <CollectionsPanel books={list} query={query} />}
+          {tab === 'books' && foundBooks.length === 0 && <EmptyState message={`No books match “${query.trim()}”.`} />}
+          {tab === 'books' && foundBooks.length > 0 && (
             <CardGrid>
-              {shelf.map((book) => (
+              {foundBooks.map((book) => (
                 <BookCard key={book.id} book={book} />
               ))}
             </CardGrid>
-          ) : (
-            <CollectionsPanel />
           )}
         </Tabs>
       )}

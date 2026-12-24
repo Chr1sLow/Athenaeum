@@ -86,6 +86,8 @@ export interface CollectionSummary {
   id: string;
   name: string;
   bookCount: number;
+  /** Every book in the collection, so the shelf's search can find a collection by its books. */
+  bookIds: string[];
   /** Up to four books (most recently added first) for the cover mosaic. */
   previewBooks: { id: string; title: string; hasCover: boolean }[];
   createdAt: string;

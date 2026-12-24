@@ -1,10 +1,8 @@
-import { useRef } from 'react';
 import { Link, NavLink } from 'react-router';
 import { useMe } from '../../api/auth.ts';
-import { useFocusShortcut } from '../../lib/useFocusShortcut.ts';
 import { AccountMenu } from '../AccountMenu/AccountMenu.tsx';
-import { SearchField } from '../SearchField/SearchField.tsx';
 import styles from './Header.module.scss';
+import { ShelfSearch } from './ShelfSearch/ShelfSearch.tsx';
 
 export interface HeaderProps {
   /** Show the shelf search box (default). Off on pages it can't search, like /admin. */
@@ -15,8 +13,6 @@ export interface HeaderProps {
 export function Header({ search = true }: HeaderProps) {
   const me = useMe();
   const user = me.data;
-  const searchRef = useRef<HTMLInputElement>(null);
-  useFocusShortcut(searchRef, 'k');
 
   return (
     <header className={styles.header}>
@@ -29,7 +25,7 @@ export function Header({ search = true }: HeaderProps) {
           <>
             {search && (
               <div className={styles.search}>
-                <SearchField ref={searchRef} label="Search your shelf" placeholder="Search" size="large" shortcutHint="Ctrl K" />
+                <ShelfSearch />
               </div>
             )}
             <nav className={`${styles.actions} ${!search ? styles.pushRight : ''}`} aria-label="Account">

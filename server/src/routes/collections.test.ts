@@ -104,6 +104,18 @@ describe('collections API', async () => {
       expect(summary.bookCount).toBe(5);
       expect(summary.previewBooks).toHaveLength(4);
     });
+
+    it('lists the ids of every book in it, not just the previewed ones, so search can find any of them', async () => {
+      const extra = await Promise.all(['G1', 'G2', 'G3'].map((t) => addBook(t)));
+      const ids = [dune.id, emma.id, ...extra.map((b) => b.id)];
+      const id = (await create('All Five', ids)).json<CollectionSummary>().id;
+      const list = (await call('GET', '/api/collections')).json<CollectionSummary[]>();
+      expect([...list.find((c) => c.id === id)!.bookIds].sort()).toEqual([...ids].sort());
+    });
+
+    it('gives an empty collection an empty list of book ids', async () => {
+      expect((await create('Nothing Yet')).json<CollectionSummary>().bookIds).toEqual([]);
+    });
   });
 
   describe('changing', () => {
