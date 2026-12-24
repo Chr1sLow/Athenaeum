@@ -2,10 +2,25 @@
 
 export type BookFormat = 'epub' | 'pdf' | 'docx' | 'txt';
 
+/**
+ * How a paragraph or heading was set apart in the original, always relative to that book's own
+ * ordinary paragraphs. Ordinary text has none of these, so every book's body text reads the same
+ * and follows the reader's settings.
+ */
+export interface BlockLayout {
+  align?: 'center' | 'right';
+  /** Steps in from the left margin (quotes, letters, system messages, lists). */
+  inset?: 1 | 2 | 3 | 4;
+  /** `tight`: directly under the block before it, like a line of verse. `wide`: a blank line above. */
+  space?: 'tight' | 'wide';
+  /** Inside a bordered box. Neighbouring blocks with the same number share one box. */
+  box?: number;
+}
+
 /** One unit of normalized chapter content. The reader renders only this shape. */
 export type Block =
-  | { type: 'p'; text: string; html?: string }
-  | { type: 'h'; level: 2 | 3 | 4; text: string }
+  | ({ type: 'p'; text: string; html?: string } & BlockLayout)
+  | ({ type: 'h'; level: 2 | 3 | 4; text: string; html?: string } & BlockLayout)
   | { type: 'hr' }
   | { type: 'img'; imageId: string; alt?: string }
   /**

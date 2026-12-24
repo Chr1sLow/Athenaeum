@@ -19,7 +19,8 @@
     "db:generate": "npm run db:generate -w server",
     "db:migrate": "npm run db:migrate -w server",
     "user:reset-password": "npm run user:reset-password -w server --",
-    "books:refresh-covers": "npm run books:refresh-covers -w server"
+    "books:refresh-covers": "npm run books:refresh-covers -w server",
+    "books:reimport": "npm run books:reimport -w server"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",

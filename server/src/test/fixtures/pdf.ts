@@ -9,6 +9,10 @@ export interface PdfRun {
   size?: number;
   /** Points above the baseline; superscripts sit a few points up. */
   rise?: number;
+  /** Set in the bold / italic / bold italic cut of the font. */
+  style?: 'bold' | 'italic' | 'boldItalic';
+  /** Draws a line under the text, the way word processors export an underline. */
+  underline?: boolean;
 }
 
 export type PdfLine =
@@ -22,6 +26,8 @@ export type PdfLine =
       indent?: number;
       /** Extra vertical space above this line, in points. */
       gapBefore?: number;
+      /** Centred between the margins, or set against the right one. */
+      align?: 'center' | 'right';
       /** Absolute position (for running headers / page numbers). Doesn't advance the cursor. */
       at?: { x: number; y: number };
     };
@@ -35,6 +41,8 @@ export interface PdfSpec {
   outline?: { title: string; page: number }[];
   /** Pictures, each drawn centred on a page (zero-based), scaled to fit inside the margins. */
   images?: PdfImage[];
+  /** Bordered boxes, each drawn as four strokes around a run of a page's lines (zero-based, inclusive). */
+  boxes?: { page: number; from: number; to: number }[];
 }
 
 export interface PdfImage {
@@ -56,8 +64,14 @@ export async function makePdf(spec: PdfSpec): Promise<Buffer> {
   if (spec.title) doc.setTitle(spec.title);
   if (spec.author) doc.setAuthor(spec.author);
   const font = await doc.embedFont(StandardFonts.TimesRoman);
+  const cuts = {
+    bold: await doc.embedFont(StandardFonts.TimesRomanBold),
+    italic: await doc.embedFont(StandardFonts.TimesRomanItalic),
+    boldItalic: await doc.embedFont(StandardFonts.TimesRomanBoldItalic),
+  };
 
-  for (const lines of spec.pages) {
+  for (const [pageIndex, lines] of spec.pages.entries()) {
+    const baselines: number[] = [];
     const page = doc.addPage([PAGE_W, PAGE_H]);
     let y = TOP;
     for (const raw of lines) {
@@ -67,8 +81,11 @@ export async function makePdf(spec: PdfSpec): Promise<Buffer> {
         const runs = typeof line.text === 'string' ? [{ text: line.text }] : line.text;
         for (const run of runs) {
           const runSize = run.size ?? size;
-          page.drawText(run.text, { x, y: baseline + (run.rise ?? 0), size: runSize, font, color: rgb(0, 0, 0) });
-          x += font.widthOfTextAtSize(run.text, runSize);
+          const cut = run.style ? cuts[run.style] : font;
+          const width = cut.widthOfTextAtSize(run.text, runSize);
+          page.drawText(run.text, { x, y: baseline + (run.rise ?? 0), size: runSize, font: cut, color: rgb(0, 0, 0) });
+          if (run.underline) page.drawLine({ start: { x, y: baseline - 1.5 }, end: { x: x + width, y: baseline - 1.5 }, thickness: 0.6 });
+          x += width;
         }
       };
       if (line.at) {
@@ -76,8 +93,20 @@ export async function makePdf(spec: PdfSpec): Promise<Buffer> {
         continue;
       }
       y -= line.gapBefore ?? 0;
-      draw(LEFT + (line.indent ?? 0), y);
+      const width = (typeof line.text === 'string' ? [{ text: line.text } as PdfRun] : line.text).reduce(
+        (w, run) => w + (run.style ? cuts[run.style] : font).widthOfTextAtSize(run.text, run.size ?? size),
+        0,
+      );
+      const spare = PAGE_W - 2 * LEFT - width;
+      const shift = line.align === 'center' ? spare / 2 : line.align === 'right' ? spare : (line.indent ?? 0);
+      draw(LEFT + shift, y);
+      baselines.push(y);
       y -= size * 1.4;
+    }
+    for (const box of (spec.boxes ?? []).filter((b) => b.page === pageIndex)) {
+      const [x1, x2, top, bottom] = [LEFT - 4, PAGE_W - LEFT + 4, baselines[box.from]! + 14, baselines[box.to]! - 7];
+      const sides = [[x1, top, x2, top], [x1, bottom, x2, bottom], [x1, top, x1, bottom], [x2, top, x2, bottom]] as const;
+      for (const [ax, ay, bx, by] of sides) page.drawLine({ start: { x: ax, y: ay }, end: { x: bx, y: by }, thickness: 1 });
     }
   }
 

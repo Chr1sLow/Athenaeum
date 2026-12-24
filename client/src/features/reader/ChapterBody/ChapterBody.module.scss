@@ -54,4 +54,53 @@
     max-height: 80vh;
     border-radius: 4px;
   }
+
+  // How the book set a block apart. These override the reader's own alignment and first-line indent.
+  .center,
+  .right,
+  .inset {
+    text-indent: 0;
+  }
+
+  .center {
+    text-align: center;
+  }
+
+  .right {
+    text-align: right;
+  }
+
+  // Steps in from the margin, smaller on narrow screens.
+  .inset {
+    margin-left: calc(var(--inset) * min(1.5em, 5vw));
+  }
+
+  // Directly under the block before it: takes back the space between paragraphs.
+  .tight {
+    margin-top: calc(var(--r-paragraph-spacing) * -1);
+  }
+
+  // A blank line above, which books use for a change of scene.
+  .wide {
+    margin-top: calc(var(--r-paragraph-spacing) + 1.6em);
+  }
+
+  .box {
+    margin: 0 0 var(--r-paragraph-spacing);
+    padding: 0.75em 1em;
+    border: 1px solid var(--r-muted);
+    border-radius: 4px;
+
+    p {
+      text-indent: 0;
+    }
+
+    > :first-child {
+      margin-top: 0;
+    }
+
+    > :last-child {
+      margin-bottom: 0;
+    }
+  }
 }

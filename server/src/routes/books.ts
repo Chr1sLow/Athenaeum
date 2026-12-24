@@ -1,4 +1,4 @@
-import type { Block, BookDetail, BookSummary, Chapter, Progress } from '@athenaeum/shared';
+import type { BookDetail, BookSummary, Chapter, Progress } from '@athenaeum/shared';
 import multipart from '@fastify/multipart';
 import { and, asc, desc, eq, sql } from 'drizzle-orm';
 import type { FastifyPluginAsync, FastifyReply } from 'fastify';
@@ -7,6 +7,7 @@ import { requireUser } from '../auth/plugin.ts';
 import type { Db } from '../db/client.ts';
 import { bookFiles, bookImages, books, chapterReads, chapters, progress } from '../db/schema.ts';
 import { ImportError, MIME_TYPES, importBook } from '../importers/index.ts';
+import { saveContents } from '../importers/saveContents.ts';
 import type { ImportedBook } from '../importers/types.ts';
 
 export interface BooksRoutesOptions {
@@ -95,21 +96,7 @@ async function saveImported(
 
     await tx.insert(bookFiles).values({ bookId, filename: file.filename, mime: file.mime, sizeBytes: file.data.length, data: file.data });
 
-    const imageIds = new Map<string, string>();
-    for (const img of imported.images) {
-      const [row] = await tx.insert(bookImages).values({ bookId, mime: img.mime, data: img.data }).returning({ id: bookImages.id });
-      imageIds.set(img.key, row!.id);
-    }
-
-    const rows = imported.chapters.map((c, index) => ({
-      bookId,
-      index,
-      title: c.title,
-      wordCount: c.wordCount,
-      blocks: c.blocks.map((b): Block => (b.type === 'img' ? { ...b, imageId: imageIds.get(b.imageId)! } : b)),
-      gallery: c.gallery.map(({ key, width, height }) => ({ imageId: imageIds.get(key)!, width, height })),
-    }));
-    for (let i = 0; i < rows.length; i += 500) await tx.insert(chapters).values(rows.slice(i, i + 500));
+    await saveContents(tx, bookId, imported);
     return bookId;
   });
 }

@@ -39,6 +39,8 @@ export interface EpubSpec {
   /** Omit for no table of contents. */
   toc?: TocEntry[];
   images?: EpubImage[];
+  /** The stylesheet every file links to (default: one rule that changes nothing the reader keeps). */
+  css?: string;
 }
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -46,7 +48,7 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const xhtml = (body: string) => `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops">
-<head><title>x</title><link rel="stylesheet" href="style.css"/></head>
+<head><title>x</title><link rel="stylesheet" type="text/css" href="style.css"/></head>
 <body>${body}</body>
 </html>`;
 
@@ -103,7 +105,7 @@ export async function makeEpub(spec: EpubSpec): Promise<Buffer> {
     if (img.cover && version === 2) coverMeta = `<meta name="cover" content="img${i}"/>`;
   });
 
-  zip.file('OEBPS/style.css', 'p { color: red; }');
+  zip.file('OEBPS/style.css', spec.css ?? 'p { color: red; }');
   manifest.push('<item id="css" href="style.css" media-type="text/css"/>');
 
   let spineToc = '';

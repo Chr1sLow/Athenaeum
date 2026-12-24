@@ -1,9 +1,11 @@
 import { createRequire } from 'node:module';
 import { dirname, join, sep } from 'node:path';
-import type { Block } from '@athenaeum/shared';
+import type { Block, BlockLayout } from '@athenaeum/shared';
 import { OPS, getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { ImportError } from './errors.ts';
-import { collapse, countWords, escapeHtml, hasText, makeChapter } from './normalize.ts';
+import { type InlineTag, type Run, isBreak, mostCommon, renderRuns, textFields, withoutLabel } from './inline.ts';
+import { collapse, countWords, hasText, makeChapter } from './normalize.ts';
+import { type Box, type Drawing, readDrawing } from './pdfDrawing.ts';
 import type { ImportedBook, ImportedChapter, ImportedImage } from './types.ts';
 
 const pdfjsRoot = dirname(createRequire(import.meta.url).resolve('pdfjs-dist/package.json'));
@@ -14,8 +16,8 @@ const pdfjsDir = (name: string) => `${join(pdfjsRoot, name).split(sep).join('/')
 interface Line {
   page: number;
   text: string;
-  /** The same text as escaped HTML, with note numbers as `<sup>`. */
-  html: string;
+  /** The same text in its styles, with note numbers as superscripts. */
+  runs: Run[];
   x: number;
   y: number;
   width: number;
@@ -25,12 +27,18 @@ interface Line {
   marks: string[];
   /** Set when the line starts with a raised number, as a footnote at the foot of a page does. */
   noteLabel?: string;
+  /** The bordered box the line is printed in. */
+  box?: Box & { id: number };
+  /** Below a footnote rule: a short line drawn above the notes at the foot of a page. */
+  belowRule: boolean;
+  pageWidth: number;
 }
 
 /** A rebuilt paragraph (or heading line). */
 interface Para {
   text: string;
-  html: string;
+  runs: Run[];
+  layout: BlockLayout;
   page: number;
   y: number;
   size: number;
@@ -50,9 +58,10 @@ const textual = (p: Para) => !p.note && !p.image;
 /** A footnote lifted from the foot of a page. */
 interface Note {
   page: number;
+  /** Where it ends: a long note runs on at the foot of the next page. */
+  lastPage: number;
   label: string;
-  text: string;
-  html: string;
+  runs: Run[];
 }
 
 const CHAPTER_RE =
@@ -93,7 +102,7 @@ function titleFromFilename(filename: string): string {
 }
 
 type PdfDoc = Awaited<ReturnType<typeof getDocument>['promise']>;
-type TextItem = { str: string; transform: number[]; width: number; height: number };
+type TextItem = { str: string; transform: number[]; width: number; height: number; fontName: string };
 type Row = { y: number; items: TextItem[] };
 
 const itemSize = (it: TextItem) => Math.abs(it.transform[3]!) || it.height;
@@ -119,8 +128,45 @@ function foldRaisedRows(rows: Row[]): Set<TextItem> {
   return raised;
 }
 
-async function pageLines(doc: PdfDoc, pageIndex: number): Promise<Line[]> {
+type PdfPage = Awaited<ReturnType<PdfDoc['getPage']>>;
+
+/** Whether each font on the page is bold or italic, going by its name ("Georgia-BoldItalic"). */
+function fontStyles(page: PdfPage, items: TextItem[]): Map<string, InlineTag[]> {
+  const styles = new Map<string, InlineTag[]>();
+  for (const name of new Set(items.map((it) => it.fontName))) {
+    const font = page.commonObjs.has(name) ? (page.commonObjs.get(name) as { name?: string; bold?: boolean; italic?: boolean }) : {};
+    const cut = (font.name ?? '').replace(/^[A-Z]{6}\+/, '');
+    const tags: InlineTag[] = [];
+    if (font.bold || /bold|black|heavy|[-,]bd/i.test(cut)) tags.push('b');
+    if (font.italic || /italic|oblique|[-,]it\b/i.test(cut)) tags.push('i');
+    styles.set(name, tags);
+  }
+  return styles;
+}
+
+/** An item's text as runs, with the words that have a line drawn under them underlined. */
+function itemRuns(it: TextItem, tags: InlineTag[], drawing: Drawing): Run[] {
+  const x = it.transform[4]!;
+  const y = it.transform[5]!;
+  const under = drawing.horizontal.filter((h) => h.at < y + 0.5 && h.at > y - itemSize(it) * 0.35 && h.to > x && h.from < x + it.width);
+  if (!under.length) return [{ text: it.str, tags }];
+  const perChar = it.width / it.str.length;
+  let at = 0;
+  return it.str.split(/(\s+)/).map((part): Run => {
+    const middle = x + (at + part.length / 2) * perChar;
+    at += part.length;
+    return { text: part, tags: part.trim() && under.some((h) => h.from <= middle && h.to >= middle) ? [...tags, 'u'] : tags };
+  });
+}
+
+/** Numbers boxes across the whole book. */
+type NextBox = () => number;
+
+async function pageLines(doc: PdfDoc, pageIndex: number, nextBox: NextBox): Promise<Line[]> {
   const page = await doc.getPage(pageIndex + 1);
+  // Drawing the page is also what loads its fonts, so this comes before asking for their names.
+  const drawing = readDrawing(await page.getOperatorList());
+  const boxes = drawing.boxes.map((b) => ({ ...b, id: nextBox() }));
   const content = await page.getTextContent();
   const items = (content.items as TextItem[]).filter((it) => typeof it.str === 'string' && it.str.trim());
 
@@ -133,12 +179,24 @@ async function pageLines(doc: PdfDoc, pageIndex: number): Promise<Line[]> {
     else rows.push({ y, items: [it] });
   }
   const raised = foldRaisedRows(rows);
+  const styles = fontStyles(page, items);
+  const pageWidth = page.view[2]! - page.view[0]!;
+  const pageMiddle = (page.view[1]! + page.view[3]!) / 2;
+  // Longer than an underlined word, shorter than a box edge, with no text sitting right on it.
+  const rule = drawing.horizontal.find(
+    (h) =>
+      h.at < pageMiddle &&
+      h.to - h.from > pageWidth * 0.1 &&
+      h.to - h.from < pageWidth * 0.6 &&
+      !rows.some((r) => r.y >= h.at && r.y - h.at < rowSize(r) * 0.35) &&
+      !boxes.some((b) => h.at >= b.bottom - 4 && h.at <= b.top + 4),
+  );
 
   return rows
     .map((row): Line => {
       row.items.sort((a, b) => a.transform[4]! - b.transform[4]!);
       let text = '';
-      let html = '';
+      const runs: Run[] = [];
       let right = -Infinity;
       const marks: string[] = [];
       for (const it of row.items) {
@@ -147,16 +205,16 @@ async function pageLines(doc: PdfDoc, pageIndex: number): Promise<Line[]> {
         // A note number hangs on the word before it, so never put a space in front of one.
         if (!sup && text && x - right > itemSize(it) * 0.15 && !text.endsWith(' ') && !it.str.startsWith(' ')) {
           text += ' ';
-          html += ' ';
+          runs.push({ text: ' ', tags: [] });
         }
         if (sup) {
           const label = it.str.trim();
           marks.push(label);
           text += label;
-          html += `<sup>${escapeHtml(label)}</sup>`;
+          runs.push({ text: label, tags: ['sup'] });
         } else {
           text += it.str;
-          html += escapeHtml(it.str);
+          runs.push(...itemRuns(it, styles.get(it.fontName) ?? [], drawing));
         }
         right = Math.max(right, x + it.width);
       }
@@ -166,13 +224,16 @@ async function pageLines(doc: PdfDoc, pageIndex: number): Promise<Line[]> {
       return {
         page: pageIndex,
         text: collapse(text),
-        html: collapse(html),
+        runs,
         x,
         y: row.y,
         width: right - x,
         size: Math.max(...(plain.length ? plain : row.items).map(itemSize)),
         marks,
         noteLabel: raised.has(first) && plain.length ? first.str.trim() : undefined,
+        box: boxes.find((b) => row.y > b.bottom && row.y < b.top && x >= b.left - 2 && right <= b.right + 2),
+        belowRule: !!rule && row.y < rule.at,
+        pageWidth,
       };
     })
     .filter((l) => l.text)
@@ -180,44 +241,43 @@ async function pageLines(doc: PdfDoc, pageIndex: number): Promise<Line[]> {
 }
 
 /** Adds a line to running text, rejoining a word hyphenated across the break. */
-function appendLine(acc: { text: string; html: string }, line: { text: string; html: string }) {
-  if (!acc.text) {
-    acc.text = line.text;
-    acc.html = line.html;
-  } else if (/\p{L}-$/u.test(acc.text) && acc.html.endsWith('-')) {
-    const rejoin = /^\p{Ll}/u.test(line.text);
-    acc.text = (rejoin ? acc.text.slice(0, -1) : acc.text) + line.text;
-    acc.html = (rejoin ? acc.html.slice(0, -1) : acc.html) + line.html;
-  } else {
-    acc.text += ` ${line.text}`;
-    acc.html += ` ${line.html}`;
+function appendLine(runs: Run[], line: Line) {
+  const last = runs.at(-1);
+  if (!last) {
+    runs.push(...line.runs);
+    return;
   }
+  if (!isBreak(last) && !last.tags.includes('sup') && /\p{L}-\s*$/u.test(renderRuns(runs).text)) {
+    if (/^\p{Ll}/u.test(line.text)) runs[runs.length - 1] = { ...last, text: last.text.replace(/-\s*$/, '') };
+    runs.push(...line.runs);
+    return;
+  }
+  runs.push({ text: ' ', tags: [] }, ...line.runs);
 }
 
 /**
  * Lifts footnotes off the foot of each page: the run of small-type lines at the bottom, starting
  * at one that begins with a raised number. Lines after a numbered one continue that note.
- * Small type without a number (a credit line) stays in the text.
+ * Small type without a number (a credit line) stays in the text, unless it is under a footnote
+ * rule: then it is the rest of a note from the page before.
  */
 function extractFootnotes(pages: Line[][], bodySize: number): { pages: Line[][]; notes: Note[] } {
   const notes: Note[] = [];
   const small = (l: Line) => l.size < bodySize * 0.95;
   const withoutNotes = pages.map((lines, page) => {
     let start = lines.length;
-    for (let i = lines.length - 1; i >= 0 && small(lines[i]!); i--) if (lines[i]!.noteLabel) start = i;
-    let current: Note | null = null;
+    for (let i = lines.length - 1; i >= 0 && small(lines[i]!); i--) {
+      if (lines[i]!.noteLabel || (lines[i]!.belowRule && notes.at(-1)?.lastPage === page - 1)) start = i;
+    }
+    let current: Note | undefined = notes.at(-1);
     for (const line of lines.slice(start)) {
       if (line.noteLabel) {
         const label = line.noteLabel;
-        current = {
-          page,
-          label,
-          text: collapse(line.text.slice(label.length)),
-          html: collapse(line.html.replace(/^<sup>[^<]*<\/sup>/, '')),
-        };
+        current = { page, lastPage: page, label, runs: withoutLabel(line.runs, label) };
         notes.push(current);
       } else {
-        appendLine(current!, line);
+        appendLine(current!.runs, line);
+        current!.lastPage = page;
       }
     }
     return lines.slice(0, start);
@@ -239,8 +299,9 @@ function placeNotes(paras: Para[], notes: Note[]): Para[] {
     if (at === -1) at = paras.findLastIndex((p) => textual(p) && p.page <= n.page);
     const anchor = paras[at];
     const note: Para = {
-      text: n.text,
-      html: n.html,
+      text: renderRuns(n.runs).text,
+      runs: n.runs,
+      layout: {},
       page: anchor?.page ?? n.page,
       y: anchor?.y ?? 0,
       size: anchor?.size ?? 0,
@@ -304,12 +365,51 @@ function lineSpacing(gaps: number[], bodySize: number): number {
   return common.length ? Math.min(...common) : median(gaps) || bodySize * 1.4;
 }
 
-function buildParagraphs(pages: Line[][]): Para[] {
+/** The column a line is set in: the page's margins, or the inside of its box. */
+interface Column {
+  left: number;
+  right: number;
+  /** Where centered lines have their middle. */
+  middle: number;
+}
+
+/** How far off center, in points, a centered line may measure. */
+const CENTER_SLACK = 3;
+
+/**
+ * The text margins of each page. Books bound with a wider inner margin shift left and right
+ * pages, so odd and even pages are measured separately.
+ */
+function pageColumns(pages: Line[][], isBody: (l: Line) => boolean): Column[] {
+  const measure = (lines: Line[]): Column | null => {
+    const left = mostCommon(lines.map((l) => [l.x, 1] as const), 1);
+    if (left === undefined) return null;
+    const right = percentile(lines.filter((l) => l.x >= left - 1).map((l) => l.x + l.width), 0.95);
+    // Ragged lines stop a little short of the right margin. If equal margins would explain where
+    // they end, the page is symmetrical and its middle is the paper's.
+    const equal = lines[0]!.pageWidth - left;
+    return { left, right, middle: equal >= right - 2 && equal - right < (right - left) * 0.15 ? (left + equal) / 2 : (left + right) / 2 };
+  };
+  const unboxed = pages.map((lines) => lines.filter((l) => isBody(l) && !l.box));
+  const whole = measure(unboxed.flat()) ?? measure(pages.flat()) ?? { left: 0, right: 0, middle: 0 };
+  const sides = [0, 1].map((odd) => {
+    const lines = unboxed.filter((_, i) => i % 2 === odd).flat();
+    return lines.length >= 20 ? (measure(lines) ?? whole) : whole;
+  });
+  // A page or two of short lines says little about the right margin, so both sides share the width.
+  const width = Math.max(...sides.map((c) => c.right - c.left));
+  const shifted = Math.abs(sides[0]!.left - sides[1]!.left) > 2;
+  return pages.map((_, i) => {
+    const { left, middle } = sides[i % 2]!;
+    return { left, right: left + width, middle: shifted ? left + width / 2 : middle };
+  });
+}
+
+function buildParagraphs(pages: Line[][], picturePages: ReadonlySet<number>): Para[] {
   const all = pages.flat();
   const charWeighted = all.flatMap((l) => Array<number>(Math.min(l.text.length, 200)).fill(Math.round(l.size * 2) / 2));
   const bodySize = median(charWeighted);
   const isHeadingSize = (l: Line) => l.size >= bodySize * 1.15;
-  const body = all.filter((l) => !isHeadingSize(l));
 
   const gaps: number[] = [];
   for (const lines of pages) {
@@ -320,67 +420,141 @@ function buildParagraphs(pages: Line[][]): Para[] {
     }
   }
   const lineGap = lineSpacing(gaps, bodySize);
-  const xCounts = new Map<number, number>();
-  for (const l of body) xCounts.set(Math.round(l.x), (xCounts.get(Math.round(l.x)) ?? 0) + 1);
-  const leftMargin = [...xCounts].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 0;
-  const fullWidth = percentile(body.map((l) => l.width), 0.9);
+  const columns = pageColumns(pages, (l) => !isHeadingSize(l));
 
-  const paras: Para[] = [];
-  let current: { lines: Line[] } | null = null;
-  let prev: Line | null = null;
+  const columnOf = (l: Line): Column => {
+    if (!l.box) return columns[l.page]!;
+    // Text in a box is padded alike on both sides, so whichever line comes nearest an edge shows by how much.
+    const inside = pages[l.page]!.filter((o) => o.box?.id === l.box!.id);
+    const inner = Math.max(0, Math.min(bodySize, ...inside.flatMap((o) => [o.x - l.box!.left, l.box!.right - o.x - o.width])));
+    return { left: l.box.left + inner, right: l.box.right - inner, middle: (l.box.left + l.box.right) / 2 };
+  };
+  const offset = (l: Line) => l.x - columnOf(l).left;
+  const centered = (l: Line) => {
+    const c = columnOf(l);
+    return Math.abs(l.x + l.width / 2 - c.middle) <= CENTER_SLACK;
+  };
+  const step = bodySize * 0.8;
 
-  const close = () => {
-    if (!current) return;
-    const lines = current.lines;
-    const joined = { text: '', html: '' };
-    for (const l of lines) appendLine(joined, l);
-    const first = lines[0]!;
-    const pageLines = pages[first.page]!;
-    paras.push({
-      text: collapse(joined.text),
-      html: collapse(joined.html),
-      marks: lines.flatMap((l) => l.marks),
-      page: first.page,
-      y: first.y,
-      size: Math.max(...lines.map((l) => l.size)),
-      heading: lines.every(isHeadingSize),
-      firstOnPage: pageLines[0] === first,
-    });
-    current = null;
+  /** Room left on a line after the next line's first word: wrapping would have used it. */
+  const spareRoom = (line: Line, next: Line) => {
+    if (/\p{L}-$/u.test(line.text)) return 0; // a word broken at the margin, wherever that is
+    const c = columnOf(line);
+    const firstWord = (next.width * next.text.split(' ')[0]!.length) / next.text.length;
+    const start = centered(line) && offset(line) > step ? c.left : line.x;
+    return (c.right - start - line.width - firstWord - line.size * 0.3) / Math.max(1, c.right - c.left);
   };
 
+  /** True when `line` starts a new paragraph rather than carrying on the one `lines` holds. */
+  const startsParagraph = (lines: Line[], line: Line): boolean => {
+    const prev = lines.at(-1)!;
+    const samePage = prev.page === line.page;
+    if (isHeadingSize(line) || isHeadingSize(prev)) return true;
+    if (closesBracketBlock(lines[0]!.text, prev.text)) return true;
+    if (samePage && prev.y - line.y > lineGap * 1.4 * Math.max(1, line.size / bodySize)) return true;
+    // A box that runs over the page is drawn as two; everywhere else a new box is a new paragraph.
+    if (samePage ? prev.box?.id !== line.box?.id : !prev.box !== !line.box) return true;
+    if (CHAPTER_RE.test(prev.text) && prev.text.length <= 40 && spareRoom(prev, line) > 0.4) return true;
+
+    const spare = spareRoom(prev, line);
+    if (spare > (endsSentence(prev.text) ? 0.1 : 0.15)) return true;
+    if (centered(prev) && centered(line)) return false;
+    const shift = offset(line) - offset(prev);
+    // Further in: a first-line indent, unless the paragraph hangs from a longer first line.
+    if (shift > step) return lines.length > 1 || endsSentence(prev.text) || spare > 0 || !samePage;
+    // Further out: the line after a first-line indent, or the end of an inset passage.
+    if (shift < -step) return lines.length > 1;
+    return false;
+  };
+
+  const groups: Line[][] = [];
   for (const line of all) {
-    let startNew = !current || !prev;
-    if (prev && current) {
-      const samePage = prev.page === line.page;
-      const indent = line.x - leftMargin;
-      const prevShort = prev.width < fullWidth * 0.8 && SENTENCE_END_RE.test(prev.text);
-      const boxClosed = closesBracketBlock(current.lines[0]!.text, prev.text);
-      if (isHeadingSize(line) !== isHeadingSize(prev)) startNew = true;
-      else if (boxClosed) startNew = true;
-      else if (isHeadingSize(line) && isHeadingSize(prev)) startNew = true;
-      else if (samePage && prev.y - line.y > lineGap * 1.4) startNew = true;
-      else if (indent > bodySize * 0.8 && indent < bodySize * 8) startNew = true;
-      else if (prevShort) startNew = true;
-      else if (CHAPTER_RE.test(prev.text) && prev.text.length <= 40 && prev.width < fullWidth * 0.6) startNew = true;
-    }
-    if (startNew) {
-      close();
-      current = { lines: [] };
-    }
-    current!.lines.push(line);
-    prev = line;
+    const current = groups.at(-1);
+    if (current && !startsParagraph(current, line)) current.push(line);
+    else groups.push([line]);
   }
-  close();
-  return paras;
+
+  // First-line indents, if the book uses them: one-line paragraphs have the same indent, and
+  // must not be mistaken for inset text.
+  const wrapped = groups.filter((g) => g.length > 1 && !g.every(centered) && !isHeadingSize(g[0]!));
+  const indents = wrapped.map((g) => offset(g[0]!) - offset(g[1]!)).filter((d) => d > step / 2);
+  const firstIndent = indents.length >= Math.max(2, wrapped.length * 0.2) ? mostCommon(indents.map((d) => [d, 1] as const), 1) : undefined;
+
+  // Several lines starting at the same indent are inset; one of them is centered only by chance.
+  const startsAt = new Map<number, number>();
+  for (const l of all) startsAt.set(Math.round(offset(l)), (startsAt.get(Math.round(offset(l))) ?? 0) + 1);
+
+  const layoutOf = (g: Line[]): BlockLayout => {
+    const first = g[0]!;
+    const c = columnOf(first);
+    const layout: BlockLayout = {};
+    const left = Math.min(...(g.length > 1 ? g.slice(1) : g).map(offset));
+    const isFirstIndent = firstIndent !== undefined && g.length === 1 && Math.abs(left - firstIndent) <= 2;
+    const byChance = g.length === 1 && !first.box && (startsAt.get(Math.round(left)) ?? 0) >= 8;
+    if (!isFirstIndent && !byChance && g.every(centered) && Math.max(...g.map(offset)) > step) layout.align = 'center';
+    else if (left > (c.right - c.left) * 0.3 && g.every((l) => Math.abs(l.x + l.width - c.right) <= CENTER_SLACK)) layout.align = 'right';
+    else if (!isFirstIndent && left > step) layout.inset = Math.min(4, Math.max(1, Math.round(left / (bodySize * 1.5)))) as 1 | 2 | 3 | 4;
+    if (first.box) layout.box = first.box.id;
+    return layout;
+  };
+
+  /** The space above each paragraph; undefined at the top of a page, where it can't be told. */
+  const above = groups.map((g, i) => {
+    const last = groups[i - 1]?.at(-1);
+    return last && last.page === g[0]!.page && !isHeadingSize(last) && !isHeadingSize(g[0]!) ? last.y - g[0]!.y : undefined;
+  });
+  const usualSpace = mostCommon(above.flatMap((a) => (a === undefined ? [] : [[a, 1] as const])), 1) ?? lineGap;
+  const spaced = usualSpace > lineGap * 1.4;
+
+  // The book's own type is the norm: if all of it is bold, none of it is marked.
+  const letters = all.flatMap((l) => l.runs.flatMap((r) => (isBreak(r) ? [] : [{ n: r.text.trim().length, tags: r.tags }])));
+  const total = letters.reduce((n, r) => n + r.n, 0);
+  const usual = (['b', 'i'] as const).filter((tag) => letters.reduce((n, r) => n + (r.tags.includes(tag) ? r.n : 0), 0) > total / 2);
+
+  const layouts = groups.map(layoutOf);
+  // The halves of a box split by a page break become one.
+  groups.forEach((g, i) => {
+    const last = groups[i - 1]?.at(-1);
+    if (last?.box && g[0]!.box && last.page !== g[0]!.page && last.box.id !== g[0]!.box.id) {
+      const [from, to] = [g[0]!.box.id, layouts[i - 1]!.box!];
+      for (const l of layouts) if (l.box === from) l.box = to;
+    }
+  });
+
+  return groups.map((g, i): Para => {
+    const first = g[0]!;
+    const heading = g.every(isHeadingSize);
+    const runs: Run[] = [];
+    for (const l of g) appendLine(runs, l);
+    const layout = layouts[i]!;
+    const last = layouts[i - 1];
+    const space = above[i];
+    if (space !== undefined && last) {
+      const plain = [layout, last].every((l) => !l.align && !l.inset && l.box === undefined);
+      const together = !plain && !!last.align === !!layout.align && !!last.inset === !!layout.inset && last.box === layout.box;
+      if (space <= lineGap * 1.4 && (spaced || together) && last.box === layout.box) layout.space = 'tight';
+      else if (space >= usualSpace + lineGap * 1.5 && plain && !picturePages.has(first.page)) layout.space = 'wide';
+    }
+    return {
+      text: renderRuns(runs).text,
+      runs: runs.map((r) => (isBreak(r) ? r : { ...r, tags: r.tags.filter((t) => !usual.some((u) => u === t)) })),
+      layout,
+      marks: g.flatMap((l) => l.marks),
+      page: first.page,
+      y: first.y,
+      size: Math.max(...g.map((l) => l.size)),
+      heading,
+      firstOnPage: pages[first.page]![0] === first,
+    };
+  });
 }
 
 function paraBlock(p: Para): Block {
-  // `html` only when it says more than the text (a <sup> note number); it is built from escaped text.
-  const html = p.html !== escapeHtml(p.text) ? { html: p.html } : {};
-  if (p.note) return { type: 'note', label: p.note, text: p.text, ...html };
-  if (p.heading) return { type: 'h', level: 2, text: p.text };
-  return { type: 'p', text: p.text, ...html };
+  if (p.note) return { type: 'note', label: p.note, ...textFields(p.runs) };
+  if (!p.heading) return { type: 'p', ...textFields(p.runs), ...p.layout };
+  // Headings are bold already; an underline is part of how the book draws them, not of the words.
+  const runs = p.runs.map((r): Run => (isBreak(r) ? r : { ...r, tags: r.tags.filter((t) => t !== 'b' && t !== 'u') }));
+  return { type: 'h', level: 2, ...textFields(runs), ...p.layout };
 }
 
 /** A chapter's blocks: its text, then its footnotes, the way a book prints endnotes. */
@@ -632,7 +806,8 @@ function placeIllustrations(paras: Para[], found: Illustration[]): Para[] {
     const anchor = paras[at];
     const para: Para = {
       text: '',
-      html: '',
+      runs: [],
+      layout: {},
       page: anchor?.page ?? image.page,
       y: anchor?.y ?? 0,
       size: 0,
@@ -665,6 +840,7 @@ export async function parsePdf(data: Buffer, filename: string): Promise<Imported
   const task = getDocument({
     data: new Uint8Array(data),
     verbosity: 0,
+    fontExtraProperties: true, // font names, which say what is bold or italic
     standardFontDataUrl: pdfjsDir('standard_fonts'),
     cMapUrl: pdfjsDir('cmaps'),
     cMapPacked: true,
@@ -686,7 +862,8 @@ export async function parsePdf(data: Buffer, filename: string): Promise<Imported
     const author = collapse(info.Author ?? '') || null;
 
     const rawPages: Line[][] = [];
-    for (let i = 0; i < doc.numPages; i++) rawPages.push(await pageLines(doc, i));
+    let boxes = 0;
+    for (let i = 0; i < doc.numPages; i++) rawPages.push(await pageLines(doc, i, () => ++boxes));
     const textChars = rawPages.flat().reduce((n, l) => n + l.text.length, 0);
     if (textChars < 20) {
       throw new ImportError("This PDF has no text layer (it may be a scan), so it can't be reflowed into a readable format.");
@@ -696,7 +873,7 @@ export async function parsePdf(data: Buffer, filename: string): Promise<Imported
     // Page numbers go first, so a number under the footnotes isn't read as part of the last note.
     const { pages, notes } = extractFootnotes(stripPageFurniture(rawPages, bodySize), bodySize);
     const illustrations = await extractIllustrations(doc);
-    const paras = placeIllustrations(placeNotes(buildParagraphs(pages), notes), illustrations.found);
+    const paras = placeIllustrations(placeNotes(buildParagraphs(pages, new Set(illustrations.found.map((f) => f.page))), notes), illustrations.found);
 
     const chapters =
       (await chaptersFromOutline(doc, paras)) ?? chaptersFromHeadings(paras) ?? chunkIntoSections(paras, title);

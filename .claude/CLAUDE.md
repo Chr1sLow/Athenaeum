@@ -16,7 +16,7 @@ npm workspaces monorepo: `client/`, `server/`, `shared/`.
 - **server/**: Node 22 + TypeScript + Fastify (`@fastify/multipart` for uploads, `@fastify/cookie`, `@fastify/rate-limit`), run with `tsx` in dev.
     - Database: PostgreSQL 17 through **Drizzle ORM** (`drizzle-orm` + `postgres` driver), with migrations from `drizzle-kit`.
     - Auth: hand-rolled session auth. `@node-rs/argon2` (argon2id) for passwords; random 256-bit session tokens in an HttpOnly, SameSite=Lax cookie; only `sha256(token)` is stored in `sessions`. 30-day sliding expiry.
-    - Importers: `pdfjs-dist` (legacy Node build) for PDFs; `jszip` + `linkedom` (XML mode, with `entities` to pre-convert HTML-only entities) for EPUBs. Planned: `mammoth` for DOCX, `TextDecoder` (UTF-8, falling back to windows-1252) for TXT. No sanitizer library: `domToBlocks` builds HTML from an allow-list itself.
+    - Importers: `pdfjs-dist` (legacy Node build) for PDFs; `jszip` + `linkedom` (XML mode, with `entities` to pre-convert HTML-only entities) for EPUBs. Planned: `mammoth` for DOCX, `TextDecoder` (UTF-8, falling back to windows-1252) for TXT. No sanitizer or CSS library: `inline.ts` builds HTML from an allow-list itself, and `css.ts` reads the little CSS the importers need.
 - **shared/**: TypeScript types for the API (`Book`, `ChapterSummary`, `Chapter`, `Block`, `Progress`, `ReaderSettings`), used by both sides.
 - **Postgres** runs via `docker-compose.yml` (`postgres:17` image, named volume `athenaeum-pg`, bound to `127.0.0.1:5432` only).
 - **Tests**: Vitest everywhere. Server integration tests run against a separate `athenaeum_test` database.
@@ -53,6 +53,7 @@ npm run db:generate        # after editing server/src/db/schema.ts, create a mig
 npm run db:backup          # (planned, step 8) pg_dump to backups/
 npm run user:reset-password -- you@example.com   # prints a temporary password
 npm run books:refresh-covers  # recompute every book's cover from its original file
+npm run books:reimport     # rebuild every book's text from its original file (progress is kept)
 ```
 
 The server has no compile step: it runs from TypeScript source with `tsx` (`npm start -w server`), and `build` only type-checks it. Imports use explicit `.ts` extensions (`allowImportingTsExtensions`). The server test setup (`server/src/test/global-setup.ts`) wipes `athenaeum_test` and re-applies migrations before every run. Never point `TEST_DATABASE_URL` at the real database.
@@ -73,9 +74,11 @@ server/src/
   auth/                      # password.ts, session.ts, requireUser hook, origin check
   routes/                    # auth.ts, account.ts, books.ts, chapters.ts, progress.ts, settings.ts, admin.ts
   admin/registry.ts          # describes every schema.ts table for the admin dashboard (from Drizzle metadata)
-  importers/                 # index.ts (detects format from bytes), epub.ts, pdf.ts, normalize.ts (DOM → Block[]), errors.ts,
+  importers/                 # index.ts (detects format from bytes), epub.ts, pdf.ts, normalize.ts (makeChapter, text helpers), errors.ts,
+                             # inline.ts (styled runs → text + html), domBlocks.ts (DOM → Block[]), css.ts (EPUB stylesheets), epubNotes.ts (footnotes),
+                             # pdfDrawing.ts (boxes and underlines), saveContents.ts, reimport.ts,
                              # imageSize.ts (picture size from headers), refreshCovers.ts
-  scripts/                   # reset-password.ts, refresh-covers.ts
+  scripts/                   # reset-password.ts, refresh-covers.ts, reimport.ts
   test/fixtures/             # makeEpub() / makePdf(): build test books in memory, no binary fixtures in the repo
 docker/supervise.sh          # restarts server/client in Docker when npm packages are reinstalled
 client/src/
@@ -110,14 +113,19 @@ client/src/
 
 - Strict TypeScript on both sides. API request/response types come from `shared/` and are never redeclared.
 - **Parsing happens on the server.** The client uploads the raw file; the server parses it, stores everything in one transaction, and returns the new book. The client only ever renders the normalized `Block[]` shape (`{type: 'p'|'h'|'hr'|'img'|'note', ...}`), never raw EPUB/PDF HTML.
-    - A paragraph's optional `html` is built by `domToBlocks` from an allow-list (em, strong, i, b, sup, sub, small, u, s, br) with escaped text and no attributes. That is why the reader can use `dangerouslySetInnerHTML`. Never put markup into `html` any other way.
+    - Optional `html` (on paragraphs, headings and notes) is built only by `renderRuns` in `inline.ts`, from an allow-list (em, strong, i, b, sup, sub, small, u, s, br) with escaped text and no attributes. That is why the reader can use `dangerouslySetInnerHTML`. Never put markup into `html` any other way.
+    - **No rules for one book.** Importers never look for a particular book's class names, fonts, sizes or wording. Layout is measured against the book's own ordinary paragraphs (the most common size, margin and spacing), and only what differs is recorded, as `BlockLayout` hints: `align`, `inset`, `space` (`tight` / `wide`), `box`. Ordinary text has no hints, so body text looks the same in every book and follows the reader's settings.
+    - EPUB formatting comes from the computed style (stylesheets, `<style>`, `style=""`, and browser defaults), not from tag names: many books mark italics with a class. Short paragraphs in type 15% bigger than the body become headings, as in PDFs.
+    - EPUB footnotes (marked with `epub:type` / `role`, or linked both ways) move to the end of the chapter that cites them, like PDF ones. A notes page left with only headings is dropped.
+    - Leading headings are dropped only if the chapter title already says the same words. A part title page's headings open the next chapter.
     - Importers throw `ImportError(message, 415|422)`. The message is shown to the user as-is.
     - Importers are developed test-first with fixtures from `server/src/test/fixtures`. When a real book imports badly, add a fixture test reproducing it before fixing it.
     - PDF footnotes: a raised small number is folded back into its line as `<sup>`; the numbered small-type lines at the foot of a page become `note` blocks, placed after the paragraph that cites them and moved to the end of that chapter (the reader lists them in `ChapterNotes`).
-    - PDF paragraphs: line spacing is the smallest _common_ gap between lines (not the median, which in dialogue-heavy novels is the paragraph gap), and a paragraph that opens with a box bracket (`「 『 【 [ 〈 《`) ends where that bracket closes.
+    - PDF paragraphs: line spacing is the smallest _common_ gap between lines (not the median, which in dialogue-heavy novels is the paragraph gap), and a paragraph that opens with a box bracket (`「 『 【 [ 〈 《`) ends where that bracket closes. A line that stops short although the next word would have fitted was broken on purpose, so the next line is its own block (`space: 'tight'`). Indents are compared with the line before, not with the page margin, so wrapped inset and centered text stays whole.
+    - PDF styles: bold and italic come from font names, underlines and bordered boxes from the lines the page draws (`pdfDrawing.ts`).
     - PDF illustrations: embedded pictures (not small ornaments, not ones repeated on 3+ pages) are re-encoded as JPEGs and listed in the `gallery` of the chapter whose text comes before them (`chapters.gallery`, `Chapter.gallery`); they are not put in the text. The reader shows them via `ChapterGallery` (corner button → grid → `ImageViewer`).
     - Covers: an EPUB's declared cover, else the book's first picture in reading order. A PDF's cover is its first illustration (so it fills the card instead of showing a white page); a PDF with no pictures gets page 1 rendered with pdf.js + `@napi-rs/canvas` (pdf.js's optional dependency; its Linux musl build is in the lockfile for Docker). Small ornaments never become covers (`importers/imageSize.ts`, same limits as PDF illustrations). An EPUB with no pictures has no cover, and the client shows `GeneratedCover`.
-    - After changing the cover rules, run `npm run books:refresh-covers` to recompute existing books' covers from their stored original files (progress is kept).
+    - After changing the cover rules, run `npm run books:refresh-covers` to recompute existing books' covers from their stored original files (progress is kept). After changing how text is imported, run `npm run books:reimport`: books are parsed once, at upload.
 - **Reader URLs are 1-based**: `/read/:bookId/:chapterNumber`. Every rendered block carries `data-block={index}`, which is what scroll tracking and position restore use.
 - All DB access goes through Drizzle in `server/src/db` and the route handlers. No raw SQL strings except inside migrations.
 - **Every book-related query must filter by the signed-in user** (`books.user_id = req.user.id`, or a join through `books` for child tables). A book that belongs to someone else returns 404, never 403. Every new route needs a test that a second user can't reach the first user's data.

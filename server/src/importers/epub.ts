@@ -1,9 +1,13 @@
 import type { Block } from '@athenaeum/shared';
 import JSZip from 'jszip';
 import { DOMParser } from 'linkedom';
+import { Styles, appliesToScreen, parseCss } from './css.ts';
+import { type DomNode, type RawBlock, domToBlocks, finishBlocks } from './domBlocks.ts';
+import { type EpubDoc, type FoundNote, citationsIn, labelOf, mayCite, notesIn } from './epubNotes.ts';
 import { ImportError } from './errors.ts';
 import { isDecoration } from './imageSize.ts';
-import { collapse, domToBlocks, hasText, htmlEntitiesToNumeric, makeChapter } from './normalize.ts';
+import { type Run, runsText, textFields, withoutLabel } from './inline.ts';
+import { blockText, collapse, htmlEntitiesToNumeric, makeChapter } from './normalize.ts';
 import type { ImportedBook, ImportedChapter, ImportedImage } from './types.ts';
 
 type XmlDoc = ReturnType<DOMParser['parseFromString']>;
@@ -42,6 +46,71 @@ function resolvePath(base: string, href: string): { path: string; fragment: stri
 function stripHtml(text: string): string {
   const doc = new DOMParser().parseFromString(`<!doctype html><html><body><div>${text}</div></body></html>`, 'text/html');
   return collapse(doc.querySelector('div')?.textContent ?? text);
+}
+
+/** Parses a content file; `root` is its body. */
+function parseDoc(xhtml: string): { doc: XmlDoc; root: DomNode } {
+  const doc = parseXml(xhtml);
+  return { doc, root: (doc.getElementsByTagName('body')[0] ?? doc.documentElement) as unknown as DomNode };
+}
+
+type ReadFile = (path: string) => Promise<string | null>;
+
+/** Loads the styles of a content file: its linked stylesheets and <style> elements, in order. */
+function styleLoader(read: ReadFile): (path: string, doc: XmlDoc) => Promise<Styles> {
+  const sheets = new Map<string, ReturnType<typeof parseCss>>();
+  const linkedOnly = new Map<string, Styles>();
+  return async (path, doc) => {
+    const linked: string[] = [];
+    for (const link of tags(doc, 'link', [])) {
+      const href = link.getAttribute('href');
+      if (!href || !/(^|\s)stylesheet(\s|$)/i.test(link.getAttribute('rel') ?? '') || !appliesToScreen(link.getAttribute('media'))) continue;
+      const sheet = resolvePath(path, href).path;
+      if (!sheets.has(sheet)) sheets.set(sheet, parseCss((await read(sheet)) ?? ''));
+      linked.push(sheet);
+    }
+    const own = tags(doc, 'style', []).filter((s) => appliesToScreen(s.getAttribute('media'))).map((s) => s.textContent ?? '');
+    const rules = () => [...linked.flatMap((sheet) => sheets.get(sheet)!), ...own.flatMap(parseCss)];
+    if (own.length) return new Styles(rules());
+    const key = linked.join('\n');
+    const styles = linkedOnly.get(key) ?? new Styles(rules());
+    linkedOnly.set(key, styles);
+    return styles;
+  };
+}
+
+/** The book's footnotes: what each says (by link target), and the elements that hold them in a file. */
+async function findNotes(spine: string[], read: ReadFile, linkTarget: (docPath: string, href: string) => string | null) {
+  const byFile = new Map<string, ReturnType<typeof citationsIn>>();
+  for (const path of spine) {
+    const text = await read(path);
+    if (!text || !mayCite(text)) continue;
+    for (const c of citationsIn({ path, root: parseDoc(text).root }, linkTarget)) {
+      const file = c.target.slice(0, c.target.lastIndexOf('#'));
+      byFile.set(file, [...(byFile.get(file) ?? []), c]);
+    }
+  }
+  const stylesOf = styleLoader(read);
+  const content = new Map<string, Run[]>();
+  const lookUp = (doc: EpubDoc): FoundNote[] => {
+    const citations = byFile.get(doc.path);
+    return citations ? notesIn(doc, citations, linkTarget) : [];
+  };
+  for (const path of byFile.keys()) {
+    const text = await read(path);
+    if (!text) continue;
+    const { doc, root } = parseDoc(text);
+    const styles = await stylesOf(path, doc);
+    for (const note of lookUp({ path, root })) {
+      const parts = domToBlocks(note.el, { styles, resolveImage: () => null, skip: (el) => note.backlinks.has(el) });
+      const runs = parts.flatMap((b, i): Run[] => (b.kind === 'text' ? [...(i ? [{ br: true } as const] : []), ...b.runs] : []));
+      if (runsText(runs).trim()) content.set(note.target, runs);
+    }
+  }
+  return {
+    content,
+    elementsIn: (doc: EpubDoc) => new Set(lookUp(doc).filter((n) => content.has(n.target)).map((n) => n.el)),
+  };
 }
 
 interface ManifestItem {
@@ -117,20 +186,33 @@ export async function parseEpub(data: Buffer): Promise<ImportedBook> {
   // 4. Table of contents (EPUB 3 nav, else EPUB 2 NCX), flattened in reading order
   const toc = await readToc(manifest, spineEl, read);
 
-  // 5. Walk every spine document into one block stream, remembering where files and anchors start
-  const stream: Block[] = [];
+  // 5. Find the footnotes, so each can be read at the end of the chapter that cites it
+  const stylesOf = styleLoader(read);
+  const linkTarget = (docPath: string, href: string) => {
+    if (/^[a-z][a-z0-9+.-]*:/i.test(href)) return null;
+    const { path, fragment } = resolvePath(docPath, href);
+    return fragment ? `${href.startsWith('#') ? docPath : path}#${fragment}` : null;
+  };
+  const notes = await findNotes(spine.map((item) => item.path), read, linkTarget);
+
+  // 6. Walk every spine document into one block stream, remembering where files and anchors start
+  const raw: RawBlock[] = [];
   const fileStart = new Map<string, number>();
   const anchors = new Map<string, number>();
   const docs: { path: string; start: number; end: number }[] = [];
   const imageKeys = new Map<string, string>(); // zip path → key
+  const tocLabels = new Set(toc.map((t) => t.label));
+  const cited = new Set<string>();
+  let boxes = 0;
 
   for (const item of spine) {
     const text = await read(item.path);
     if (text === null) continue;
-    const doc = parseXml(text);
-    const body = (doc.getElementsByTagName('body')[0] ?? doc.documentElement) as unknown as Parameters<typeof domToBlocks>[0];
+    const { doc, root } = parseDoc(text);
+    const moved = notes.elementsIn({ path: item.path, root });
     const localAnchors: [string, number][] = [];
-    const blocks = domToBlocks(body, {
+    const blocks = domToBlocks(root, {
+      styles: await stylesOf(item.path, doc),
       resolveImage: (src) => {
         const { path } = resolvePath(item.path, src);
         const target = byPath.get(path);
@@ -143,23 +225,38 @@ export async function parseEpub(data: Buffer): Promise<ImportedBook> {
         return key;
       },
       onAnchor: (id, i) => localAnchors.push([id, i]),
+      noteFor: (link) => {
+        const target = linkTarget(item.path, link.getAttribute?.('href') ?? '');
+        const label = labelOf(link);
+        const runs = target ? notes.content.get(target) : undefined;
+        if (!target || !label || !runs) return null;
+        const first = !cited.has(target);
+        cited.add(target);
+        return { label, note: first ? { type: 'note', label, ...textFields(withoutLabel(runs, label)) } : null };
+      },
+      skip: (el) => moved.has(el),
+      nextBox: () => ++boxes,
     });
 
-    // Skip pages with nothing to read: empty files and cover wrappers.
-    const onlyCover = blocks.every((b) => b.type === 'img' && imageKeys.get(coverItem?.path ?? '') === b.imageId);
-    if (!blocks.length || (!hasText(blocks) && onlyCover)) continue;
+    // Skip pages with nothing to read: empty files, cover wrappers, and a notes page whose notes
+    // have all moved, leaving only its heading and the names of the chapters they belong to.
+    const coverKey = imageKeys.get(coverItem?.path ?? '');
+    const onlyCover = blocks.every((b) => b.kind === 'done' && b.block.type === 'img' && b.block.imageId === coverKey);
+    const emptied = moved.size > 0 && blocks.every((b) => b.kind === 'text' && (b.heading || tocLabels.has(collapse(runsText(b.runs)))));
+    if (!blocks.length || onlyCover || emptied) continue;
 
-    const start = stream.length;
+    const start = raw.length;
     fileStart.set(item.path, start);
     for (const [id, i] of localAnchors) anchors.set(`${item.path}#${id}`, start + i);
-    stream.push(...blocks);
-    docs.push({ path: item.path, start, end: stream.length });
+    for (const b of blocks) raw.push(b);
+    docs.push({ path: item.path, start, end: raw.length });
   }
+  const stream = finishBlocks(raw);
 
   // With no declared cover, the first real picture in reading order is the cover.
   cover ??= await firstPicture(zip, imageKeys.keys(), byPath);
 
-  // 6. Cut the stream into chapters
+  // 7. Cut the stream into chapters
   const boundaries = toc
     .map((t) => ({
       title: t.label,
@@ -168,25 +265,35 @@ export async function parseEpub(data: Buffer): Promise<ImportedBook> {
     .filter((b): b is { title: string; at: number } => b.at !== undefined)
     .sort((a, b) => a.at - b.at);
 
-  let chapters: ImportedChapter[] = [];
+  let sections: { title: string; blocks: Block[] }[] = [];
   if (boundaries.length) {
     const first = boundaries[0]!.at;
-    if (first > 0) chapters.push(makeChapter('Front Matter', stream.slice(0, first)));
+    if (first > 0) sections.push({ title: 'Front Matter', blocks: stream.slice(0, first) });
     boundaries.forEach((b, i) => {
-      chapters.push(makeChapter(b.title, stream.slice(b.at, boundaries[i + 1]?.at ?? stream.length)));
+      sections.push({ title: b.title, blocks: stream.slice(b.at, boundaries[i + 1]?.at ?? stream.length) });
     });
   } else {
-    chapters = docs.map((d, i) => {
+    sections = docs.map((d, i) => {
       const blocks = stream.slice(d.start, d.end);
-      const heading = blocks.find((b) => b.type === 'h') as { text: string } | undefined;
-      return makeChapter(heading?.text ?? `Chapter ${i + 1}`, blocks);
+      const heading = blocks.find((b) => b.type === 'h');
+      return { title: heading ? blockText(heading) : `Chapter ${i + 1}`, blocks };
     });
   }
-  // A part title page or other heading-only section has nothing to read once its heading is dropped.
-  chapters = chapters.filter((c) => c.blocks.some((b) => b.type === 'img' || (b.type === 'p' && b.text)));
+  // A part title page has nothing to read but its headings, so they open the chapter after it.
+  const chapters: ImportedChapter[] = [];
+  let partTitle: Block[] = [];
+  for (const { title, blocks } of sections) {
+    if (blocks.every((b) => b.type === 'h')) {
+      partTitle.push(...blocks);
+      continue;
+    }
+    const chapter = makeChapter(title, [...partTitle, ...blocks]);
+    partTitle = [];
+    if (chapter.blocks.some((b) => b.type === 'img' || b.type === 'note' || (b.type === 'p' && b.text))) chapters.push(chapter);
+  }
   if (!chapters.length) throw new ImportError('This EPUB has no readable text.');
 
-  // 7. Load the images that chapters actually use
+  // 8. Load the images that chapters actually use
   const used = new Set(chapters.flatMap((c) => c.blocks.flatMap((b) => (b.type === 'img' ? [b.imageId] : []))));
   const images: ImportedImage[] = [];
   for (const [path, key] of imageKeys) {
