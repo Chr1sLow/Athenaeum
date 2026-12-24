@@ -18,20 +18,12 @@
   overflow-wrap: anywhere;
 }
 
-.large .title,
-.medium .title {
+.large .title {
+  font-size: 34px;
   font-family: var(--font-display);
   font-weight: 700;
   letter-spacing: -0.01em;
   line-height: 1.15;
-}
-
-.large .title {
-  font-size: 34px;
-}
-
-.medium .title {
-  font-size: 28px;
 }
 
 .section {

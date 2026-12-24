@@ -1,4 +1,5 @@
-import { ArrowDownWideNarrow, ArrowUpNarrowWide } from 'lucide-react';
+import { ArrowDownNarrowWide, ArrowUpNarrowWide } from 'lucide-react';
+import { Button } from '../../Button/Button.tsx';
 import { SearchField } from '../../SearchField/SearchField.tsx';
 import { SegmentedControl } from '../../SegmentedControl/SegmentedControl.tsx';
 import styles from './ChapterListToolbar.module.scss';
@@ -11,19 +12,6 @@ const FILTER_OPTIONS = [
   { value: 'unread', label: 'Unread' },
 ] as const;
 
-const ORDER_OPTIONS = [
-  {
-    value: 'oldest',
-    label: 'Oldest first',
-    icon: <ArrowUpNarrowWide size={18} />,
-  },
-  {
-    value: 'newest',
-    label: 'Newest first',
-    icon: <ArrowDownWideNarrow size={18} />,
-  },
-] as const;
-
 export interface ChapterListToolbarProps {
   query: string;
   onQueryChange(query: string): void;
@@ -33,20 +21,28 @@ export interface ChapterListToolbarProps {
   onNewestFirstChange(newestFirst: boolean): void;
 }
 
-/** Search box, All / Read / Unread filter and sort order above the chapter list. */
+/** Search box, then All / Read / Unread and a button that flips the order. */
 export function ChapterListToolbar(props: ChapterListToolbarProps) {
+  const { newestFirst } = props;
+  const flipLabel = newestFirst ? 'Oldest first' : 'Newest first';
+
   return (
     <div className={styles.toolbar}>
-      <div className={styles.search}>
-        <SearchField label="Search chapters" placeholder="Search" value={props.query} onChange={props.onQueryChange} />
-      </div>
-      <SegmentedControl label="Show" options={FILTER_OPTIONS} value={props.filter} onChange={props.onFilterChange} />
-      <div className={styles.order}>
+      <SearchField label="Search chapters" placeholder="Search" value={props.query} onChange={props.onQueryChange} />
+      <div className={styles.row}>
         <SegmentedControl
-          label="Order"
-          options={ORDER_OPTIONS}
-          value={props.newestFirst ? 'newest' : 'oldest'}
-          onChange={(order) => props.onNewestFirstChange(order === 'newest')}
+          look="plain"
+          label="Show"
+          options={FILTER_OPTIONS}
+          value={props.filter}
+          onChange={props.onFilterChange}
+        />
+        <Button
+          variant="icon"
+          aria-label={flipLabel}
+          title={flipLabel}
+          icon={newestFirst ? <ArrowUpNarrowWide size={18} /> : <ArrowDownNarrowWide size={18} />}
+          onClick={() => props.onNewestFirstChange(!newestFirst)}
         />
       </div>
     </div>

@@ -18,7 +18,10 @@ function visibleChapters(chapters: ChapterSummary[], filter: ChapterFilter, quer
   return newestFirst ? list.reverse() : list;
 }
 
-/** The book's chapters with search, a read/unread filter, sort order and a "read" checkbox per row. */
+/**
+ * The book's chapters, each with a "read" checkbox. The heading, search, read/unread filter and sort
+ * order sit in the margin beside the list (above it on phones).
+ */
 export function ChapterList({ book, headingLevel }: ChapterListProps) {
   const Heading = headingLevel === 2 ? 'h2' : 'h3';
   const headingId = useId();
@@ -31,18 +34,21 @@ export function ChapterList({ book, headingLevel }: ChapterListProps) {
 
   return (
     <section className={styles.section} aria-labelledby={headingId}>
-      <Heading id={headingId} className={styles.heading}>
-        Chapters
-      </Heading>
-
-      <ChapterListToolbar
-        query={query}
-        onQueryChange={setQuery}
-        filter={filter}
-        onFilterChange={setFilter}
-        newestFirst={newestFirst}
-        onNewestFirstChange={setNewestFirst}
-      />
+      <div className={styles.controls}>
+        <Heading id={headingId} className={styles.heading}>
+          Chapters
+        </Heading>
+        {book.chapters.length > 1 && (
+          <ChapterListToolbar
+            query={query}
+            onQueryChange={setQuery}
+            filter={filter}
+            onFilterChange={setFilter}
+            newestFirst={newestFirst}
+            onNewestFirstChange={setNewestFirst}
+          />
+        )}
+      </div>
 
       {shown.length === 0 ? (
         <p className={styles.none}>No chapters match.</p>

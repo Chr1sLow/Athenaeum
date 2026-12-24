@@ -48,9 +48,44 @@ describe('book page: details', () => {
   it('offers to continue from the chapter you were on', async () => {
     bookApi(detail({ chapterIndex: 1, percent: 40, progress: { chapterIndex: 1, blockIndex: 4, percent: 40, updatedAt: '' } }));
     renderApp('/book/b1');
-    const button = await screen.findByRole('link', { name: /Continue/ });
+    const button = await screen.findByRole('link', { name: 'Continue reading' });
     expect(button).toHaveAttribute('href', '/read/b1/2');
-    expect(button).toHaveTextContent('The Storm');
+    // Which chapter that is, and how far through the book, is said beside the button.
+    expect(button).toHaveAccessibleDescription('The Storm 40% read');
+  });
+
+  it('says how many chapters you have read once you have read one', async () => {
+    const book = detail();
+    book.chapters[0]!.read = true;
+    bookApi(book);
+    renderApp('/book/b1');
+    expect(await screen.findByText('1 of 3 chapters read')).toBeInTheDocument();
+    expect(screen.queryByText('3 chapters')).not.toBeInTheDocument();
+  });
+
+  it('says "1 chapter" for a one-chapter book, with nothing to search or filter', async () => {
+    bookApi(detail({ chapterCount: 1, chapters: detail().chapters.slice(0, 1) }));
+    renderApp('/book/b1');
+    expect(await screen.findByText('1 chapter')).toBeInTheDocument();
+    expect(listed()).toEqual(['The Arrival']);
+    expect(screen.queryByRole('searchbox', { name: 'Search chapters' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'Show' })).not.toBeInTheDocument();
+  });
+
+  it('puts everything about the book before the chapters', async () => {
+    bookApi();
+    renderApp('/book/b1');
+    const chapters = await screen.findByRole('heading', { level: 2, name: 'Chapters' });
+    const details = [
+      screen.getByText('Mara Quill'),
+      screen.getByText('EPUB'),
+      screen.getByText('A quiet story.'),
+      screen.getByRole('link', { name: 'Start reading' }),
+      screen.getByRole('link', { name: 'Download original' }),
+    ];
+    for (const el of details) {
+      expect(el.compareDocumentPosition(chapters) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    }
   });
 
   it('links to the original file', async () => {
@@ -88,7 +123,7 @@ describe('book page: after reading', () => {
     await waitFor(() => expect(saved).not.toBeNull());
 
     await userEvent.click(screen.getByRole('link', { name: 'Book details' }));
-    expect(await screen.findByRole('link', { name: /Continue/ })).toHaveTextContent('The Storm');
+    expect(await screen.findByRole('link', { name: 'Continue reading' })).toHaveAccessibleDescription(/^The Storm/);
   });
 
   it("titles the browser tab with the book's name", async () => {

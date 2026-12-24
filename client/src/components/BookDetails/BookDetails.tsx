@@ -1,8 +1,5 @@
 import type { BookDetail } from '@athenaeum/shared';
-import { PageHeading } from '../PageHeading/PageHeading.tsx';
-import { BookFacts } from './BookFacts/BookFacts.tsx';
-import { BookSidebar } from './BookSidebar/BookSidebar.tsx';
-import { BookStats } from './BookStats/BookStats.tsx';
+import { BookOverview } from './BookOverview/BookOverview.tsx';
 import { ChapterList } from './ChapterList/ChapterList.tsx';
 import styles from './BookDetails.module.scss';
 
@@ -13,22 +10,15 @@ export interface BookDetailsProps {
 }
 
 /**
- * Everything about one book, laid out as a novel page: serif title, cover and actions on
- * the left, stats, facts, description and chapters on the right.
+ * Everything about one book: the overview (cover, title, facts, description, actions) on top,
+ * then the chapters. Both share two columns, so the title, the button and the chapter names
+ * start on the same line, with the cover and the chapter search in the margin beside them.
  */
 export function BookDetails({ book, headingLevel = 1 }: BookDetailsProps) {
   return (
     <article className={styles.details}>
-      <PageHeading title={book.title} level={headingLevel} size={headingLevel === 1 ? 'large' : 'medium'} />
-      <div className={styles.layout}>
-        <BookSidebar book={book} />
-        <div className={styles.main}>
-          <BookStats book={book} />
-          <BookFacts book={book} />
-          {book.description && <p className={styles.description}>{book.description}</p>}
-          <ChapterList book={book} headingLevel={headingLevel === 1 ? 2 : 3} />
-        </div>
-      </div>
+      <BookOverview book={book} headingLevel={headingLevel} />
+      <ChapterList book={book} headingLevel={headingLevel === 1 ? 2 : 3} />
     </article>
   );
 }

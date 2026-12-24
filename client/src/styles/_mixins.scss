@@ -33,7 +33,7 @@ $breakpoints: (
   white-space: nowrap;
 }
 
-// Small caps labels, like the book page's TYPE / PROGRESS / AUTHOR.
+// Small caps labels above fields, like the ones in the admin dashboard.
 @mixin eyebrow {
   color: var(--text-muted);
   font-size: 12px;

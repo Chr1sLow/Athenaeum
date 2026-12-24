@@ -16,10 +16,19 @@ export interface SegmentedControlProps<T extends string> {
   options: readonly SegmentedOption<T>[];
   value: T;
   onChange(value: T): void;
+  /** `boxed` (default): a filled strip. `plain`: just the words, where brightness marks the pressed one. */
+  look?: 'boxed' | 'plain';
 }
 
 /** A row of toggle buttons where exactly one is pressed, e.g. All / Read / Unread. */
-export function SegmentedControl<T extends string>({ label, showLabel, options, value, onChange }: SegmentedControlProps<T>) {
+export function SegmentedControl<T extends string>({
+  label,
+  showLabel,
+  options,
+  value,
+  onChange,
+  look = 'boxed',
+}: SegmentedControlProps<T>) {
   const labelId = useId();
 
   return (
@@ -33,7 +42,7 @@ export function SegmentedControl<T extends string>({ label, showLabel, options, 
         role="group"
         aria-label={showLabel ? undefined : label}
         aria-labelledby={showLabel ? labelId : undefined}
-        className={styles.options}
+        className={look === 'plain' ? styles.plain : styles.options}
       >
         {options.map((option) => (
           <button

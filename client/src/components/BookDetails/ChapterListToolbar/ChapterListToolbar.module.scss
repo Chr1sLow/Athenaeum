@@ -1,23 +1,15 @@
-@use '../../../styles/mixins' as *;
-
 .toolbar {
+  margin-top: 8px;
+}
+
+.row {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 12px;
-}
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 6px;
 
-.search {
-  flex: 0 1 220px;
-  min-width: 140px;
-}
-
-.order {
-  margin-left: auto;
-}
-
-@include below(lg) {
-  .order {
-    margin-left: 0;
+  // Pulled out by the space inside the button, so its icon lines up with the search box's edge.
+  > :last-child {
+    margin-right: -12px;
   }
 }

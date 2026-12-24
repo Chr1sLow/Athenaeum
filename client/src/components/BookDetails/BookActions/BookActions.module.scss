@@ -1,0 +1,48 @@
+@use '../../../styles/mixins' as *;
+
+.place {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  margin: 0 0 12px;
+  font-size: 15px;
+}
+
+.chapter {
+  @include ellipsis;
+  min-width: 0;
+  color: var(--text-strong);
+}
+
+.percent {
+  flex-shrink: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.buttons {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+
+  > :first-child {
+    padding: 0 24px;
+  }
+}
+
+@include below(sm) {
+  .place {
+    justify-content: space-between;
+  }
+
+  .buttons > :first-child {
+    flex: 1;
+  }
+
+  // The download button is only its icon here; make it as tall as the button beside it.
+  .buttons > a:last-child {
+    width: 48px;
+    height: 48px;
+  }
+}

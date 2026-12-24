@@ -1,0 +1,31 @@
+.text {
+  max-width: 68ch;
+  margin: 0;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+  white-space: pre-line;
+}
+
+.cut {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+}
+
+.toggle {
+  margin: 4px -4px 0;
+  padding: 4px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--text-muted);
+  font-size: 14px;
+  transition: color 120ms var(--ease);
+
+  &:hover {
+    color: var(--text-strong);
+  }
+}

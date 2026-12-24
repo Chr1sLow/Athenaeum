@@ -14,16 +14,17 @@ export interface ChapterListItemProps {
 
 /** One chapter row: title on the left, length and a "read" checkbox on the right. */
 export function ChapterListItem({ bookId, chapter, current, onToggleRead }: ChapterListItemProps) {
+  const rowClass = [styles.row, current && styles.isCurrent, chapter.read && styles.isRead].filter(Boolean).join(' ');
+
   return (
-    <li className={`${styles.row} ${chapter.read ? styles.isRead : ''}`}>
+    <li className={rowClass}>
       <Link to={`/read/${bookId}/${chapter.index + 1}`} className={styles.link} aria-current={current ? 'step' : undefined}>
         <span data-title className={styles.title}>
           {chapter.title}
         </span>
-        <span className={styles.meta}>
-          {current && <span className={styles.reading}>Reading</span>}
-          {formatCount(chapter.wordCount)} words · {readingMinutes(chapter.wordCount)} min
-        </span>
+        {current && <span className={styles.reading}>Reading</span>}
+        <span className={styles.words}>{formatCount(chapter.wordCount)} words</span>
+        <span className={styles.minutes}>{readingMinutes(chapter.wordCount)} min</span>
       </Link>
       <label className={styles.check}>
         <input
@@ -33,7 +34,7 @@ export function ChapterListItem({ bookId, chapter, current, onToggleRead }: Chap
           aria-label={`Mark “${chapter.title}” as read`}
         />
         <span aria-hidden>
-          <Check size={14} />
+          <Check size={16} />
         </span>
       </label>
     </li>

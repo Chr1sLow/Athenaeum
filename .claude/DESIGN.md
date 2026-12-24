@@ -92,7 +92,7 @@ components:
 
 # Design System: Athenaeum
 
-<!-- Scope: "Ink" is the replacement for the earlier grey + purple look. It is fully built on /login and /signup, on the shelf (/), and in the app-wide tokens, header, Button (primary, quiet), Tabs (plain) and TextField. The book, collection, reader and admin pages inherit Ink colours through the tokens but have not been redesigned yet; their layouts are not Ink decisions. -->
+<!-- Scope: "Ink" is the replacement for the earlier grey + purple look. It is fully built on /login and /signup, on the shelf (/), on the book page (/book/:id, and the same details inside a collection tab), and in the app-wide tokens, header, Button (primary, quiet), Tabs (plain) and TextField. The collection, reader and admin pages inherit Ink colours through the tokens but have not been redesigned yet; their layouts are not Ink decisions. -->
 
 ## Overview
 
@@ -215,6 +215,12 @@ Where tabs are the page's title (the shelf's "Books · Collections"): 22px semib
 
 ### Book card
 A 2:3 cover at 12px radius that lifts 2px on hover, then the title (15px off-white, two lines at most), then the author in page text with the percentage read right-aligned in warm grey tabular numerals. The cover carries no chips or labels: only a 3px progress line along its bottom edge once reading has started, a 24px pinned disc (overlay fill, off-white filled pin) in the top-left corner of pinned books, and the "…" menu disc top-right, shown on hover or focus (always on touch screens).
+
+### Book page
+Two columns, 220px and the rest, 48px apart, shared by everything on the page, so the title, the button and the chapter names all start on one line. The cover (12px radius, with the shelf's progress line) hangs in the left column. Beside it: the title (headline size, left-aligned), the author (18px page text), one 14px warm grey line of facts spaced 20px apart with no dots or rules ("5 of 26 chapters read", "56,815 words", "PDF"), the description cut to four lines with "Show more", then the chapter you're on above the off-white Continue button and a quiet download. That block stands on the cover's bottom edge. At 720px and below the cover shrinks to 112px beside the title and the rest runs full width.
+
+### Chapter list
+Plain rows with no fill, rule or number: name in page text, words and minutes in warm grey tabular numerals. Read chapters drop to warm grey with a tick; the current one has a warm ash fill. The box for marking a chapter read appears on hover or focus (always, at half strength, on touch screens). The heading, search, filter and sort order sit in the left column and stay in view while the list scrolls. The filter is the plain segmented control: just words, brightness marking the pressed one. On phones names wrap to two lines, because names in a series often differ only at the end.
 
 ### Mode Switch Line
 One centred 14px line under the form: a warm grey question followed by an off-white semibold link ("New here? Create an account"), underlined only on hover with a 4px offset.

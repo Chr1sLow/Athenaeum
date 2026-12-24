@@ -90,7 +90,7 @@ client/src/
     # UI kit: Button (+ButtonLink, ButtonAnchor), CloseButton, SearchField, SegmentedControl, TextField, FormError,
     #         EmptyState, PageSkeleton, Spinner, PageHeading, CardGrid, Tabs, ProgressBar, Modal,
     #         Menu (icon button + dropdown of actions; `look="overlay"` on covers, `danger` items)
-    # Book pieces: BookCover, GeneratedCover, BookDetails/ (book page + collection tabs), CollectionDialog/ (create + edit)
+    # Book pieces: BookCover, GeneratedCover, BookDetails/ (book page + collection tabs: BookOverview on top, then ChapterList; both use its `--book-margin` / `--book-gap` columns), CollectionDialog/ (create + edit)
     # App shell: AppLayout, Header (+ its private ShelfSearch/), AccountMenu, StatusBanner, NotFoundPage, UploadProvider (useUploads), UploadButton ("Add book": opens the file picker), UploadPanel
     # Self-contained action buttons (each opens its own flow; quiet by default): UploadButton (optional `variant="primary"`, used on the empty shelf), CreateCollectionButton (+ its private CreateCollectionDialog/)
   features/                  # one folder per feature; every component in it has its own subfolder (shelf/BookCard/BookCard.tsx)
@@ -150,7 +150,7 @@ client/src/
 
 The full design system is in `.claude/DESIGN.md`; this is the short version.
 
-- A UI redesign is under way ("Ink": plain, minimal, dark). Done so far: the shared color tokens and the log-in / sign-up pages. The other pages keep their old layouts until they're redesigned.
+- A UI redesign is under way ("Ink": plain, minimal, dark). Done so far: the shared color tokens, the log-in / sign-up pages, the shelf and the book page. The other pages keep their old layouts until they're redesigned.
 - UI font: Geist. Ink palette: page background `#151413` (warm near-black), body text `#C9C4BB`, headings `#ECE8E0` (off-white), fields/raised surfaces `#201F1D`, muted text `#8F8A82`. No accent hue: primary buttons are off-white with dark text. Fields are filled with no border, 8px radius.
 - Header 80px tall, content width 1200px, 20px gutter
 - Reader text: serif stack `"Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif`, 18px, line-height 1.6, 16px paragraph spacing, measure about 66ch, centered column, bold 20px chapter title with a "N words · M min" line under it

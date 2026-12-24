@@ -1,0 +1,79 @@
+@use '../../../styles/mixins' as *;
+
+// The text stands on the cover's bottom edge: when there's little to say (many books have no
+// description), it stays together as one block and the spare height goes above the title.
+.overview {
+  display: grid;
+  grid-template: 'cover intro' 1fr 'cover body' auto / var(--book-margin) minmax(0, 1fr);
+  column-gap: var(--book-gap);
+}
+
+.cover {
+  position: relative;
+  grid-area: cover;
+  align-self: start;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.intro {
+  grid-area: intro;
+  align-self: end;
+}
+
+.title {
+  max-width: 22em;
+  font-size: 36px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.author {
+  margin: 10px 0 0;
+  font-size: 18px;
+}
+
+.body {
+  display: flex;
+  grid-area: body;
+  flex-direction: column;
+  gap: 28px;
+  padding-top: 24px;
+}
+
+// On phones the title sits beside a small cover, and everything else runs the full width below.
+@include below(lg) {
+  .overview {
+    grid-template: 'cover intro' auto 'body body' auto / var(--book-margin) minmax(0, 1fr);
+  }
+
+  .cover {
+    border-radius: var(--radius-sm);
+  }
+
+  .intro {
+    align-self: start;
+  }
+
+  .title {
+    font-size: 24px;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    text-wrap: pretty;
+  }
+
+  .author {
+    margin-top: 6px;
+    font-size: 16px;
+  }
+
+  .body {
+    gap: 20px;
+    padding-top: 20px;
+  }
+}

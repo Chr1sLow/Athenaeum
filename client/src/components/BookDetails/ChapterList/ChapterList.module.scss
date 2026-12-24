@@ -1,24 +1,48 @@
+@use '../../../styles/mixins' as *;
+
 .section {
-  margin-top: 24px;
+  display: grid;
+  grid-template-columns: var(--book-margin) minmax(0, 1fr);
+  column-gap: var(--book-gap);
+  align-items: start;
+  margin-top: 56px;
 }
 
+// In the margin under the cover, and in reach however far down a long book's chapters you are.
+.controls {
+  position: sticky;
+  top: 24px;
+}
+
+// The first line of the heading is level with the first chapter.
 .heading {
-  margin-bottom: 14px;
-  font-size: 24px;
+  padding: 7px 0;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 26px;
 }
 
 .list {
-  display: grid;
-  // minmax(0, …) lets long titles shrink and ellipsize instead of widening the page.
-  grid-template-columns: minmax(0, 1fr);
-  gap: 6px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .none {
-  padding: 24px 0;
+  margin: 0;
+  padding: 8px 0;
   color: var(--text-muted);
-  text-align: center;
+}
+
+@include below(lg) {
+  .section {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 36px;
+  }
+
+  .controls {
+    position: static;
+    margin-bottom: 8px;
+  }
 }

@@ -22,9 +22,11 @@
   gap: 14px;
   // The bottom padding keeps the title clear of the format chips on cover cards.
   padding: 18px 14px 34px;
+  container-type: inline-size;
 
+  // Smaller on covers under about 150px wide (the book page on phones), so long words fit.
   .title {
-    font-size: 19px;
+    font-size: min(19px, 16cqi);
     line-height: 1.2;
     -webkit-line-clamp: 5;
   }
