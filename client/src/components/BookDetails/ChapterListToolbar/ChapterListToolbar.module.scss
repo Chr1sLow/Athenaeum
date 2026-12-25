@@ -1,15 +1,42 @@
-.toolbar {
-  margin-top: 8px;
-}
+@use '../../../styles/mixins' as *;
 
-.row {
+.toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 6px;
+  gap: 24px;
+}
 
-  // Pulled out by the space inside the button, so its icon lines up with the search box's edge.
+.search {
+  flex: 0 1 320px;
+  min-width: 0;
+}
+
+.options {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 12px;
+
+  // Pulled out by the space inside the button, so its icon ends on the panel's edge.
   > :last-child {
     margin-right: -12px;
+  }
+}
+
+// Too narrow for one row: the search takes the full width, with the options under it.
+@include below(sm) {
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+  }
+
+  .search {
+    flex-basis: auto;
+  }
+
+  .options {
+    justify-content: space-between;
   }
 }

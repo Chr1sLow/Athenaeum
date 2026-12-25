@@ -1,6 +1,6 @@
 @use '../../styles/mixins' as *;
 
-// The overview and the chapter list both lay themselves out on these two columns.
+// The overview lays itself out on these two columns: the cover, then everything about the book.
 .details {
   --book-margin: 220px;
   --book-gap: 48px;

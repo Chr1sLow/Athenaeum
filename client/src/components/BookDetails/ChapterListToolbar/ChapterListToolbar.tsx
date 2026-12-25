@@ -21,15 +21,22 @@ export interface ChapterListToolbarProps {
   onNewestFirstChange(newestFirst: boolean): void;
 }
 
-/** Search box, then All / Read / Unread and a button that flips the order. */
+/** One row: the search box on the left; All / Read / Unread and a button that flips the order on the right. */
 export function ChapterListToolbar(props: ChapterListToolbarProps) {
   const { newestFirst } = props;
   const flipLabel = newestFirst ? 'Oldest first' : 'Newest first';
 
   return (
     <div className={styles.toolbar}>
-      <SearchField label="Search chapters" placeholder="Search" value={props.query} onChange={props.onQueryChange} />
-      <div className={styles.row}>
+      <div className={styles.search}>
+        <SearchField
+          label="Search chapters"
+          placeholder="Search chapters"
+          value={props.query}
+          onChange={props.onQueryChange}
+        />
+      </div>
+      <div className={styles.options}>
         <SegmentedControl
           look="plain"
           label="Show"

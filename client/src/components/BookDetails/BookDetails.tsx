@@ -11,8 +11,7 @@ export interface BookDetailsProps {
 
 /**
  * Everything about one book: the overview (cover, title, facts, description, actions) on top,
- * then the chapters. Both share two columns, so the title, the button and the chapter names
- * start on the same line, with the cover and the chapter search in the margin beside them.
+ * then the panel of chapters across the full width.
  */
 export function BookDetails({ book, headingLevel = 1 }: BookDetailsProps) {
   return (

@@ -72,6 +72,19 @@ describe('book page: details', () => {
     expect(screen.queryByRole('group', { name: 'Show' })).not.toBeInTheDocument();
   });
 
+  it('puts the search first above the chapters, then the filter and the order', async () => {
+    bookApi();
+    renderApp('/book/b1');
+    const search = await screen.findByPlaceholderText('Search chapters');
+    const filter = screen.getByRole('group', { name: 'Show' });
+    const order = screen.getByRole('button', { name: 'Newest first' });
+    const list = screen.getByRole('list', { name: 'Chapters' });
+    const inOrder = [search, filter, order, list];
+    inOrder.slice(1).forEach((el, i) => {
+      expect(inOrder[i]!.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+  });
+
   it('puts everything about the book before the chapters', async () => {
     bookApi();
     renderApp('/book/b1');
@@ -81,7 +94,7 @@ describe('book page: details', () => {
       screen.getByText('EPUB'),
       screen.getByText('A quiet story.'),
       screen.getByRole('link', { name: 'Start reading' }),
-      screen.getByRole('link', { name: 'Download original' }),
+      screen.getByRole('link', { name: 'Download' }),
     ];
     for (const el of details) {
       expect(el.compareDocumentPosition(chapters) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -91,7 +104,7 @@ describe('book page: details', () => {
   it('links to the original file', async () => {
     bookApi();
     renderApp('/book/b1');
-    expect(await screen.findByRole('link', { name: /Download original/ })).toHaveAttribute('href', '/api/books/b1/file');
+    expect(await screen.findByRole('link', { name: 'Download' })).toHaveAttribute('href', '/api/books/b1/file');
   });
 
   it('says so when the book does not exist', async () => {

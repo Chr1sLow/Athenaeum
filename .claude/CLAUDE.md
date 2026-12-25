@@ -92,7 +92,7 @@ client/src/
     #         Modal, ConfirmDialog (asks before deleting; use it instead of `window.confirm`), ColumnMark (the broken marble column: header, sign-in, 404),
     #         ShelfBoard (the dark marble board under every row of books; one per shelf, not per book),
     #         Menu (icon button + dropdown of actions; `look="overlay"` on covers, `danger` items)
-    # Book pieces: BookCover, GeneratedCover, BookDetails/ (book page + collection tabs: BookOverview on top, then ChapterList; both use its `--book-margin` / `--book-gap` columns), CollectionDialog/ (create + edit)
+    # Book pieces: BookCover, GeneratedCover, BookDetails/ (book page + collection tabs: BookOverview on top, laid out on its `--book-margin` / `--book-gap` columns, then ChapterList with ChapterListToolbar across its top), CollectionDialog/ (create + edit)
     # App shell: AppLayout, Header (+ its private ShelfSearch/), AccountMenu, StatusBanner, NotFoundPage, UploadProvider (useUploads), UploadButton ("Add book": opens the file picker), UploadPanel
     # Self-contained action buttons (each opens its own flow; quiet by default): UploadButton (optional `variant="primary"`, used on the empty shelf), CreateCollectionButton (+ its private CreateCollectionDialog/)
   features/                  # one folder per feature; every component in it has its own subfolder (shelf/BookCard/BookCard.tsx)

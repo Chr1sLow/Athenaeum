@@ -8,7 +8,7 @@ export interface BookActionsProps {
   book: BookDetail;
 }
 
-/** "Start reading" or "Continue reading" (with your chapter named above it), and "Download original". */
+/** "Start reading" or "Continue reading" (with your chapter named above it), and "Download" (the original file). */
 export function BookActions({ book }: BookActionsProps) {
   const placeId = useId();
   const current = book.progress ? book.chapters[book.chapterIndex] : undefined;

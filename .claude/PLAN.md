@@ -11,7 +11,7 @@ Everything is stored in a **PostgreSQL database running on your own computer** (
 | Screen | What it has |
 |---|---|
 | **Bookshelf** | Dark header (logo, search with a Ctrl K hint, **Log in / Sign up** links that become an account menu when you're signed in). A grid of rounded cover cards with title and "last read 2h ago", shown as "Continue Reading" plus "All Books", with a progress bar on each card |
-| **Book page** | Everything about the book on top: cover on the left; title, author, one line of facts (chapters read, words, PDF/EPUB/DOCX/TXT), description (when the file has one) and a "Continue" button beside it. Below, a chapter list with search, read/unread filters, sort, and mark-as-read checkboxes. Actions: Edit details / Download original / Delete |
+| **Book page** | Everything about the book on top: cover on the left; title, author, one line of facts (chapters read, words, PDF/EPUB/DOCX/TXT), description (when the file has one) and a "Continue" button beside it. Below, a chapter list with search, read/unread filters, sort, and mark-as-read checkboxes. Actions: Edit details / Download / Delete |
 | **Reader** | Centered serif column, chapter title + "944 words · 4 min", and a vertical icon toolbar on the right edge: Settings, Fullscreen, Book info, Home |
 | **Settings panel** (slides in from the right) | Settings and Chapters tabs, prev/next chapter control, Theme (Site, Dim, Sepia, Light, Day, Night), Font (Serif, Georgia, Geist Serif, Sans, Lucida, Legible), sliders for Size 14–28px, Weight, Line height 1.4–2.2, Line width 40–100 chars, Letter spacing 0–2px, Paragraph spacing 4–40px, Justify / Indent toggles, Progress indicator (Percent / Chapter), Continuous scroll. Settings are saved to your account, so they follow you to any browser where you sign in |
 
@@ -168,7 +168,7 @@ Each step ends with something you can run and look at.
 6. **DOCX and TXT import**: reuse `domToBlocks` (DOCX via mammoth's HTML) and the PDF importer's chapter detection.
 7. ◐ **Book page** (mostly done 2026-11-22, built test-first). Shelf cards open `/book/:id`, a book page with:
    - the cover, title, author, one line of facts (chapters read, words, format) and the description, all at the top (redesigned in the Ink look 2026-12-24)
-   - a Start reading / Continue button that follows saved progress, and Download original
+   - a Start reading / Continue button that follows saved progress, and Download (the original file)
    - a chapter list with search, All / Read / Unread filters, a sort toggle, a read checkbox on each row, and the current chapter marked
 
    Still to do: edit title/author and delete book. The API for delete already exists.

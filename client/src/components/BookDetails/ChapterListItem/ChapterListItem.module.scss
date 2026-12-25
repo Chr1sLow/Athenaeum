@@ -1,11 +1,11 @@
 @use '../../../styles/mixins' as *;
 
-// No fill or rule at rest. The row reaches 12px past the text on the left, so chapter names line up
-// with the book's title while the hover fill still has room around them.
+// No fill or rule at rest. The row reaches 12px past its text on both sides, so names start level with
+// the search box and ticks end level with the sort button, while the hover fill has room around them.
 .row {
   display: flex;
   align-items: center;
-  margin-left: -12px;
+  margin: 0 -12px;
   border-radius: var(--radius-sm);
   transition: background 120ms var(--ease);
 
@@ -20,6 +20,8 @@
   gap: 16px;
   align-items: baseline;
   min-width: 0;
+  // Tabbing backwards must not leave a row under the controls stuck to the top.
+  scroll-margin-top: 80px;
   padding: 8px 4px 8px 12px;
   border-radius: var(--radius-sm);
   color: var(--text-muted);
@@ -72,6 +74,7 @@
   input {
     position: absolute;
     inset: 0;
+    scroll-margin-top: 80px;
     opacity: 0;
     cursor: pointer;
   }
@@ -158,9 +161,5 @@
 
   .minutes {
     min-width: 0;
-  }
-
-  .check {
-    margin-right: -12px;
   }
 }

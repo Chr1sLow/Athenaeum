@@ -1,30 +1,32 @@
 @use '../../../styles/mixins' as *;
 
-// A framed panel. Its left column gives up the panel's padding, so chapter names still line up with the
-// book's title above.
+// A framed panel: the controls across the top, the chapters under them.
 .section {
   --panel-padding: 24px;
 
-  display: grid;
-  grid-template-columns: calc(var(--book-margin) - var(--panel-padding)) minmax(0, 1fr);
-  column-gap: var(--book-gap);
-  align-items: start;
+  position: relative;
   margin-top: 48px;
-  padding: 20px var(--panel-padding);
+  padding: 0 var(--panel-padding) 16px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius);
   background: var(--surface-sunken);
 }
 
-// In the margin under the cover, and in reach however far down a long book's chapters you are.
+// Stays in reach however far down a long book's chapters you are. It covers the rows that pass under
+// it, edge to edge.
 .controls {
   position: sticky;
-  top: 24px;
+  // Just past the edge: at 0, rounding while scrolling lets a line of the text behind show above it.
+  top: -4px;
+  z-index: 1;
+  margin: 0 calc(-1 * var(--panel-padding));
+  padding: 16px var(--panel-padding) 12px;
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--surface-sunken);
 }
 
-// The first line of the heading is level with the first chapter.
 .heading {
-  padding: 7px 0;
+  padding: 20px 0 8px;
   font-size: 18px;
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -45,13 +47,19 @@
 
 @include below(lg) {
   .section {
-    grid-template-columns: minmax(0, 1fr);
+    --panel-padding: 16px;
+
     margin-top: 32px;
-    padding: 14px 16px 10px;
+    padding-bottom: 10px;
   }
 
+  // Phones are short: the controls scroll away with the page.
   .controls {
     position: static;
-    margin-bottom: 8px;
+    padding-bottom: 8px;
+  }
+
+  .heading {
+    padding-top: 14px;
   }
 }
