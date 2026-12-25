@@ -1,41 +1,42 @@
 @use '../../../styles/mixins' as *;
 
-// One row per chapter in the chapter panel.
+// A plain row, like the chapter list on the book page: read chapters are dimmed with a tick, and only
+// the one you're in has a fill.
 .row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 10px 12px;
-  border: 1px solid transparent;
+  gap: 12px;
+  min-height: 40px;
+  padding: 8px 12px;
   border-radius: var(--radius-sm);
-  background: var(--surface);
   color: var(--text);
-  font-size: 14px;
+  font-size: 15px;
   text-decoration: none;
+  transition: background 120ms var(--ease);
 
-  &:hover {
+  &.isRead {
+    color: var(--text-muted);
+  }
+
+  &[aria-current='page'] {
     background: var(--surface-hover);
     color: var(--text-strong);
   }
 
-  &[aria-current='page'] {
-    border-color: var(--accent);
+  @include hover {
+    background: var(--surface);
     color: var(--text-strong);
   }
 }
 
 .title {
   @include ellipsis;
+  min-width: 0;
 }
 
 .readMark {
   display: grid;
   flex-shrink: 0;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 5px;
-  background: var(--accent);
-  color: var(--accent-contrast);
+  color: var(--text-muted);
 }

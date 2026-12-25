@@ -11,6 +11,6 @@ export interface CollectionBookPanelProps {
 export function CollectionBookPanel({ bookId }: CollectionBookPanelProps) {
   const book = useBook(bookId);
   if (book.isPending) return <PageSkeleton label="Loading book" />;
-  if (book.isError || !book.data) return <EmptyState message="This book couldn't be loaded." />;
+  if (book.isError || !book.data) return <EmptyState message="This book couldn’t be loaded." />;
   return <BookDetails book={book.data} headingLevel={2} />;
 }

@@ -14,7 +14,6 @@
   border: 0;
   border-radius: 999px;
   background: var(--r-surface);
-  box-shadow: 0 6px 20px rgb(0 0 0 / 0.25);
   color: var(--r-muted);
   cursor: pointer;
 
@@ -32,6 +31,7 @@
 @include below(md) {
   .button {
     right: 12px;
-    bottom: 12px;
+    // Clear of the previous / next strip, which reaches the edges here.
+    bottom: calc(88px + env(safe-area-inset-bottom));
   }
 }

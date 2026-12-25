@@ -9,42 +9,42 @@
   place-items: center;
   width: 40px;
   height: 40px;
+  padding: 0;
   border: 0;
   border-radius: 50%;
-  background: var(--accent);
-  color: var(--accent-contrast);
-  font-size: 17px;
-  font-weight: 600;
+  background: var(--surface);
+  color: var(--text-strong);
+  font-size: 15px;
+  transition: background 120ms var(--ease);
 
-  &:hover {
-    background: var(--accent-hover);
+  &[aria-expanded='true'] {
+    background: var(--surface-hover);
+  }
+
+  @include hover {
+    background: var(--surface-hover);
   }
 }
 
 .menu {
+  @include floating;
   position: absolute;
   top: calc(100% + 8px);
   right: 0;
   z-index: 20;
-  min-width: 240px;
+  min-width: 220px;
+  max-width: calc(100vw - 2 * var(--gutter));
   padding: 6px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface-sunken);
-  box-shadow: 0 12px 32px rgb(0 0 0 / 0.4);
 }
 
 .who {
   display: grid;
-  gap: 2px;
-  padding: 10px 12px 12px;
-  border-bottom: 1px solid var(--border);
-  margin-bottom: 6px;
+  padding: 8px 12px 10px;
 }
 
 .whoLabel {
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .email {
@@ -63,8 +63,10 @@
   background: transparent;
   text-align: left;
 
-  &:hover:not(:disabled) {
-    background: var(--surface);
+  font-size: 14px;
+
+  @include hover {
+    background: var(--surface-hover);
     color: var(--text-strong);
   }
 }

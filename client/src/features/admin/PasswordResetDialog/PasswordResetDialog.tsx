@@ -22,7 +22,7 @@ export function PasswordResetDialog({ email, password, onClose }: PasswordResetD
     >
       <p className={styles.text}>
         {email} has been signed out everywhere. They can sign in with this password, then change it on their account
-        page. It won't be shown again.
+        page. It won’t be shown again.
       </p>
       <code className={styles.password}>{password}</code>
     </Modal>

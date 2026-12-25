@@ -1,16 +1,15 @@
-import { BookOpen } from 'lucide-react';
 import { useSearchParams } from 'react-router';
 import { useBooks } from '../../../api/books.ts';
 import { useCollections } from '../../../api/collections.ts';
 import { CreateCollectionButton } from '../../../components/CreateCollectionButton/CreateCollectionButton.tsx';
 import { EmptyState } from '../../../components/EmptyState/EmptyState.tsx';
-import { PageSkeleton } from '../../../components/PageSkeleton/PageSkeleton.tsx';
 import { type TabItem, Tabs } from '../../../components/Tabs/Tabs.tsx';
 import { UploadButton } from '../../../components/UploadButton/UploadButton.tsx';
 import { searchBooks, searchCollections } from '../../../lib/bookSearch.ts';
 import { useDocumentTitle } from '../../../lib/useDocumentTitle.ts';
 import { BooksPanel } from '../BooksPanel/BooksPanel.tsx';
 import { CollectionsPanel } from '../CollectionsPanel/CollectionsPanel.tsx';
+import { LoadingShelf } from '../LoadingShelf/LoadingShelf.tsx';
 import styles from './ShelfPage.module.scss';
 
 /**
@@ -41,15 +40,21 @@ export function ShelfPage() {
     setParams(next, { replace: true });
   }
 
+  function clearSearch() {
+    const next = new URLSearchParams(params);
+    next.delete('q');
+    setParams(next, { replace: true });
+  }
+
   return (
     <div className={styles.page}>
       <h1 className="visually-hidden">Your shelf</h1>
 
-      {books.isPending && <PageSkeleton label="Loading your shelf" />}
+      {books.isPending && <LoadingShelf label="Loading your shelf" />}
 
       {books.isSuccess && list.length === 0 && (
         <EmptyState
-          icon={<BookOpen size={40} strokeWidth={1.5} />}
+          variant="shelf"
           title="Your shelf is empty"
           message="Add an EPUB or PDF to start reading."
           action={<UploadButton variant="primary" />}
@@ -64,7 +69,11 @@ export function ShelfPage() {
           onSelect={selectTab}
           aside={tab === 'books' ? <UploadButton /> : <CreateCollectionButton />}
         >
-          {tab === 'collections' ? <CollectionsPanel books={list} query={query} /> : <BooksPanel books={list} query={query} />}
+          {tab === 'collections' ? (
+            <CollectionsPanel books={list} query={query} onClearSearch={clearSearch} />
+          ) : (
+            <BooksPanel books={list} query={query} onClearSearch={clearSearch} />
+          )}
         </Tabs>
       )}
     </div>

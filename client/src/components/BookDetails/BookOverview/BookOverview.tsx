@@ -17,9 +17,11 @@ export function BookOverview({ book, headingLevel }: BookOverviewProps) {
 
   return (
     <header className={styles.overview}>
-      <div className={styles.cover}>
-        <BookCover book={book} decorative />
-        {book.percent > 0 && <ProgressBar value={book.percent} variant="overlay" />}
+      <div className={styles.shelf}>
+        <div className={styles.cover}>
+          <BookCover book={book} decorative />
+          {book.percent > 0 && <ProgressBar value={book.percent} variant="overlay" />}
+        </div>
       </div>
       <div className={styles.intro}>
         <Heading className={styles.title}>{book.title}</Heading>

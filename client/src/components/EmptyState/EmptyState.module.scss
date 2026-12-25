@@ -1,7 +1,9 @@
+@use '../../styles/mixins' as *;
+
 .root {
   display: grid;
   justify-items: center;
-  gap: 14px;
+  gap: 12px;
   padding: 96px 0;
   text-align: center;
 }
@@ -11,41 +13,38 @@
   color: inherit;
 }
 
-.outlined {
-  padding: 64px 24px;
-  border: 1px dashed var(--border);
-  border-radius: var(--radius);
+// As tall as a shelf of books, with the text where the books would be and the bare board under it.
+.shelf {
+  --shelf-board: 10px;
+
+  position: relative;
+  align-content: center;
+  min-height: 300px;
+  padding: 32px 20px 42px;
+
+  &::after {
+    @include shelf-board;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    border-radius: 2px;
+  }
 }
 
-.card {
-  max-width: 440px;
-  margin: 64px auto;
-  padding: 40px 24px;
-  border-radius: var(--radius);
-  background: var(--surface-sunken);
-}
-
-.icon {
-  display: grid;
-  color: var(--accent);
+.art {
+  margin-bottom: 20px;
 }
 
 .title {
-  font-size: 20px;
-
-  .card & {
-    font-family: var(--font-display);
-    font-size: 28px;
-    font-weight: 700;
-  }
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
 }
 
 .message {
   max-width: 420px;
-  margin: 0;
+  margin: 0 0 8px;
+  color: var(--text);
   text-wrap: pretty;
-
-  .outlined & {
-    color: var(--text-muted);
-  }
 }

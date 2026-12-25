@@ -1,5 +1,13 @@
+// Waits a moment before showing, so a page that loads quickly never flashes it.
 .skeleton {
   margin-top: 24px;
   border-radius: var(--radius);
-  background: linear-gradient(90deg, var(--skeleton-from, var(--surface-sunken)), transparent);
+  background: var(--skeleton, var(--surface-sunken));
+  animation: appear 240ms 160ms ease-out backwards;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
 }

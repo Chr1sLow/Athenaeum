@@ -1,11 +1,16 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { GeneratedCover, coverGradient } from './GeneratedCover.tsx';
+import { CLOTH_COUNT, coverCloth, GeneratedCover } from './GeneratedCover.tsx';
 
 describe('GeneratedCover', () => {
-  it('gives the same title the same colors every time, and different titles different ones', () => {
-    expect(coverGradient('Dune')).toBe(coverGradient('Dune'));
-    expect(coverGradient('Dune')).not.toBe(coverGradient('Emma'));
+  it('binds the same title in the same cloth every time', () => {
+    expect(coverCloth('Dune')).toBe(coverCloth('Dune'));
+    expect(coverCloth('Dune')).not.toBe(coverCloth('Emma'));
+  });
+
+  it('only uses the cloths there are, and all of them', () => {
+    const cloths = new Set(Array.from({ length: 200 }, (_, i) => coverCloth(`Volume ${i}`)));
+    expect([...cloths].sort()).toEqual(Array.from({ length: CLOTH_COUNT }, (_, i) => i + 1));
   });
 
   it('shows the full title on large and small covers', () => {

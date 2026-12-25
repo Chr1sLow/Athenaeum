@@ -1,0 +1,14 @@
+.spines {
+  display: block;
+  width: 240px;
+  max-width: 100%;
+  height: auto;
+}
+
+.top {
+  fill: var(--shelf-top);
+}
+
+.front {
+  fill: var(--shelf-front);
+}

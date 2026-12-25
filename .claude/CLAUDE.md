@@ -84,11 +84,12 @@ docker/supervise.sh          # restarts server/client in Docker when npm package
 client/src/
   main.tsx, router.tsx, app.test.tsx, structure.test.ts
   api/                       # typed fetch wrappers + TanStack Query hooks
-  lib/                       # shelfOrder.ts, useShelfDrag (drag to reorder, one row or several), useUnsavedOrder, format.ts (counts, "N books", reading minutes), bookSearch.ts (searchBooks / searchCollections), time.ts, useDocumentTitle, useFullscreen, useFocusShortcut
+  lib/                       # shelfOrder.ts, useShelfDrag (drag to reorder, one row or several), useUnsavedOrder, format.ts (counts, "N books", reading minutes), bookSearch.ts (searchBooks / searchCollections), time.ts, useDocumentTitle, useDialogFocus (every dialog and drawer: focus moves in, Tab stays in, closing gives it back), useFullscreen, useFocusShortcut
   styles/                    # tokens.scss (CSS variables), _mixins.scss (breakpoints + shared patterns), global.scss, stylesheets.test.ts
   components/                # shared UI, one folder per component: Name/Name.tsx + Name.module.scss + Name.test.tsx
     # UI kit: Button (+ButtonLink, ButtonAnchor), CloseButton, SearchField, SegmentedControl, TextField, FormError,
-    #         EmptyState, PageSkeleton, Spinner, PageHeading, Tabs, ProgressBar, Modal,
+    #         EmptyState (`variant="shelf"`: standing on a bare board), PageSkeleton, Spinner, PageHeading, Tabs, ProgressBar,
+    #         Modal, ConfirmDialog (asks before deleting; use it instead of `window.confirm`), Spines (drawn books on a board: sign-in, 404),
     #         Menu (icon button + dropdown of actions; `look="overlay"` on covers, `danger` items)
     # Book pieces: BookCover, GeneratedCover, BookDetails/ (book page + collection tabs: BookOverview on top, then ChapterList; both use its `--book-margin` / `--book-gap` columns), CollectionDialog/ (create + edit)
     # App shell: AppLayout, Header (+ its private ShelfSearch/), AccountMenu, StatusBanner, NotFoundPage, UploadProvider (useUploads), UploadButton ("Add book": opens the file picker), UploadPanel
@@ -97,7 +98,7 @@ client/src/
     auth/                    # AuthPage, AuthForm, PasswordField, AuthModeSwitch, ResetPasswordHint, RequireAuth, GuestOnly
     shelf/                   # ShelfPage (Books · Collections tabs, tab in ?tab=), BooksPanel (every book, pinned ones first; order in ?sort=),
                              # Bookshelf (cards standing on rows of boards; drag or Shift + arrow keys to reorder), shelfSort.ts,
-                             # BookCard (pin mark top left when pinned; author and % read under the title), BookCardMenu ("…" on the cover → Pin/Unpin, Delete),
+                             # BookCard (author, pin mark and % read under the title), BookCardMenu ("…" on the cover → Pin/Unpin, Delete),
                              # CollectionsPanel (the Collections tab), CollectionCard, CollectionStand (its first covers standing together)
     book/                    # BookPage
     collections/             # CollectionPage, CollectionActions, CollectionBookTabs (sort + saving the order), CollectionShelf (the tabs, as covers on a shelf board) of ShelfBooks,
@@ -154,8 +155,8 @@ client/src/
 
 The full design system is in `.claude/DESIGN.md`; this is the short version.
 
-- A UI redesign is under way ("Ink": plain, minimal, dark). Done so far: the shared color tokens, the log-in / sign-up pages, the shelf, the book page and the collection page. The other pages keep their old layouts until they're redesigned.
-- UI font: Geist. Ink palette: page background `#151413` (warm near-black), body text `#C9C4BB`, headings `#ECE8E0` (off-white), fields/raised surfaces `#201F1D`, muted text `#8F8A82`. No accent hue: primary buttons are off-white with dark text. Fields are filled with no border, 8px radius.
+- A UI redesign is under way ("Ink": plain, minimal, dark). Done so far: the shared color tokens, the log-in / sign-up pages, the shelf, the book page, the collection page, the reader, and all dialogs, menus and empty states. Only the admin dashboard keeps its old layout. The theme is a plain bookshelf: dark walnut boards (`--shelf-top` / `--shelf-front`) and book cloth (`--cloth-1` to `--cloth-8`) are the only colours besides danger red.
+- UI font: Geist. Ink palette: page background `#151413` (warm near-black), body text `#C9C4BB`, headings `#ECE8E0` (off-white), fields/raised surfaces `#201F1D`, muted text `#958F87`. No accent hue: primary buttons are off-white with dark text. Fields are filled with no border, 8px radius.
 - Header 80px tall, content width 1200px, 20px gutter
 - Reader text: serif stack `"Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif`, 18px, line-height 1.6, 16px paragraph spacing, measure about 66ch, centered column, bold 20px chapter title with a "N words · M min" line under it
-- Reader themes (bg / text): Site `#1D1E20/#B8BCC0`, Dim `#1A1917/#9D968B`, Sepia `#F4ECD8/#4A3F35`, Light `#FBFBFA/#2B2B2B`, Day `#E8E6E1/#3A3A38`, Night `#12161B/#A3B1BD`
+- Reader themes (bg / text): Site `#151413/#B9B3A9`, Dim `#1A1917/#9D968B`, Sepia `#F4ECD8/#4A3F35`, Light `#FBFBFA/#2B2B2B`, Day `#E8E6E1/#3A3A38`, Night `#12161B/#A3B1BD`

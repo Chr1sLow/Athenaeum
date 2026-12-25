@@ -1,10 +1,13 @@
 import styles from './GeneratedCover.module.scss';
 
-/** Background for a book with no cover image. Same title → same colors, so it never changes. */
-export function coverGradient(title: string): string {
-  let hue = 0;
-  for (const ch of title) hue = (hue * 31 + ch.codePointAt(0)!) % 360;
-  return `linear-gradient(160deg, hsl(${hue} 32% 30%), hsl(${(hue + 40) % 360} 38% 16%))`;
+/** How many --cloth-N colours there are in tokens.scss. */
+export const CLOTH_COUNT = 8;
+
+/** Which cloth a book with no cover image is bound in, from 1. Same title → same cloth, so it never changes. */
+export function coverCloth(title: string): number {
+  let hash = 0;
+  for (const ch of title) hash = (hash * 31 + ch.codePointAt(0)!) % 9973;
+  return (hash % CLOTH_COUNT) + 1;
 }
 
 export interface GeneratedCoverProps {
@@ -13,13 +16,15 @@ export interface GeneratedCoverProps {
   size?: 'large' | 'small' | 'tiny';
 }
 
-/** A colored stand-in cover showing the book's title. It fills its container. */
+/** A plain cloth binding with the book's title, for books with no cover of their own. It fills its container. */
 export function GeneratedCover({ title, size = 'large' }: GeneratedCoverProps) {
   return (
-    <div className={`${styles.cover} ${styles[size]}`} data-testid="generated-cover" style={{ background: coverGradient(title) }}>
-      {size === 'large' && <span className={styles.rule} aria-hidden />}
+    <div
+      className={`${styles.cover} ${styles[size]}`}
+      data-testid="generated-cover"
+      style={{ backgroundColor: `var(--cloth-${coverCloth(title)})` }}
+    >
       <span className={styles.title}>{size === 'tiny' ? title.charAt(0) : title}</span>
-      {size === 'large' && <span className={styles.rule} aria-hidden />}
     </div>
   );
 }

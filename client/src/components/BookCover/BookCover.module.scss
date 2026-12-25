@@ -4,4 +4,7 @@
   height: 100%;
   min-height: 0;
   object-fit: cover;
+  border-radius: inherit;
+  outline: 1px solid var(--cover-edge);
+  outline-offset: -1px;
 }

@@ -1,50 +1,50 @@
+// Flat cloth with one darker line where the board hinges at the spine. The title is set like stamped lettering, top left.
 .cover {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
   width: 100%;
   height: 100%;
   overflow: hidden;
+  border-radius: inherit;
+  outline: 1px solid var(--cover-edge);
+  outline-offset: -1px;
+  background-image: linear-gradient(90deg, transparent 5%, rgb(0 0 0 / 0.22) 5% 6.5%, transparent 6.5%);
   color: var(--cover-text);
   font-family: var(--font-display);
-  font-weight: 700;
-  text-align: center;
+  text-align: left;
 }
 
 .title {
   display: -webkit-box;
   overflow: hidden;
+  overflow-wrap: break-word;
   -webkit-box-orient: vertical;
 }
 
 .large {
-  gap: 14px;
-  // The bottom padding keeps the title clear of the format chips on cover cards.
-  padding: 18px 14px 34px;
+  padding: 13% 9% 9% 15%;
   container-type: inline-size;
 
-  // Smaller on covers under about 150px wide (the book page on phones), so long words fit.
+  // Follows the cover's width, so long words fit on the small ones (phones).
   .title {
-    font-size: min(19px, 16cqi);
-    line-height: 1.2;
-    -webkit-line-clamp: 5;
+    font-size: clamp(13px, 13.5cqi, 26px);
+    line-height: 1.25;
+    -webkit-line-clamp: 6;
+    line-clamp: 6;
   }
 }
 
 .small {
-  padding: 6px;
-  color: var(--tile-text);
+  padding: 13% 8% 8% 15%;
 
   .title {
     font-size: 13px;
-    line-height: 1.2;
-    -webkit-line-clamp: 4;
+    line-height: 1.25;
+    -webkit-line-clamp: 5;
+    line-clamp: 5;
   }
 }
 
-.rule {
-  width: 32px;
-  height: 1px;
-  background: rgb(244 239 230 / 0.45);
+.tiny {
+  display: grid;
+  place-items: center;
+  font-size: 15px;
 }

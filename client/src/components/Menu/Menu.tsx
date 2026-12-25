@@ -81,6 +81,8 @@ export function Menu({ label, icon, items, look = 'plain' }: MenuProps) {
 
   function select(item: MenuItem) {
     setOpen(false);
+    // Before acting, so a dialog the item opens can give focus back to this button.
+    triggerRef.current?.focus();
     item.onSelect();
   }
 

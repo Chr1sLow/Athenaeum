@@ -12,7 +12,7 @@
   --border: #2c2a28;
   --text: #c9c4bb;
   --text-strong: #ece8e0;
-  --text-muted: #8f8a82;
+  --text-muted: #958f87;
   // The "accent" is off-white ink: primary buttons, the current tab, progress.
   --accent: #ece8e0;
   --accent-hover: #f7f4ee;
@@ -25,13 +25,30 @@
   --warning-text: #f1c875;
   --success-text: #7fd1a0;
 
-  // Generated covers and collection tiles (books without a cover image; the background is computed from the title).
-  --cover-text: #f4efe6;
-  --tile-text: #e9e4f5;
+  // The boards books stand on: dark walnut, a lit top edge over a front in shadow.
+  --shelf-top: #57473b;
+  --shelf-front: #35291f;
+
+  // Book cloth, for books without a cover image and the drawn spines. GeneratedCover picks one by title.
+  --cloth-1: #414a39;
+  --cloth-2: #33424f;
+  --cloth-3: #5e322e;
+  --cloth-4: #735629;
+  --cloth-5: #4a4a48;
+  --cloth-6: #7a4c37;
+  --cloth-7: #2f4a48;
+  --cloth-8: #4f3d31;
+  --cover-text: #f0e9dc;
+  // A hairline on every cover, so dark ones don't melt into the page.
+  --cover-edge: rgb(255 255 255 / 0.1);
 
   // Dark see-through fill for chips and buttons drawn on top of covers.
   --overlay: rgb(20 20 22 / 0.85);
   --overlay-strong: rgb(20 20 22 / 0.95);
+
+  // Only for menus and panels that open on top of covers or text.
+  --float-shadow: 0 8px 28px rgb(0 0 0 / 0.45);
+  --backdrop: rgb(10 9 8 / 0.66);
 
   --radius: 12px;
   --radius-sm: 8px;

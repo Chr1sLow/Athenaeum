@@ -1,0 +1,16 @@
+// Waits a moment before showing, so a shelf that loads quickly never flashes it.
+.shelf {
+  animation: appear 240ms 160ms ease-out backwards;
+}
+
+.blank {
+  height: var(--shelf-cover-height);
+  border-radius: 6px 6px 0 0;
+  background: var(--surface-sunken);
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}

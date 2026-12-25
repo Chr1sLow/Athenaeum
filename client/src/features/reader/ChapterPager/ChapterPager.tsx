@@ -1,6 +1,6 @@
 import type { ChapterSummary } from '@athenaeum/shared';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
-import type { Ref } from 'react';
+import type { FocusEvent, Ref } from 'react';
 import { Link } from 'react-router';
 import styles from './ChapterPager.module.scss';
 
@@ -20,12 +20,16 @@ export interface ChapterPagerProps {
   onResumeHide?(): void;
 }
 
-/** "Previous chapter" and "Next chapter" cards under the text, or "You've reached the end". */
+/** "Previous chapter" and "Next chapter" links under the text, or "You've reached the end". */
 export function ChapterPager({ bookId, chapters, index, onFinish, ref, floating = false, visible = false, onPauseHide, onResumeHide }: ChapterPagerProps) {
   const prev = chapters[index - 1];
   const next = chapters[index + 1];
 
   const hidden = floating && !visible;
+  // Only for the keyboard: after a mouse click the clicked button keeps focus, and shouldn't keep these on screen.
+  const holdForKeyboard = (e: FocusEvent) => {
+    if (e.target.matches(':focus-visible')) onPauseHide?.();
+  };
   const className = [styles.pager, floating ? styles.floating : '', hidden ? styles.hidden : ''].filter(Boolean).join(' ');
 
   return (
@@ -37,11 +41,11 @@ export function ChapterPager({ bookId, chapters, index, onFinish, ref, floating 
       inert={hidden}
       onMouseEnter={onPauseHide}
       onMouseLeave={onResumeHide}
-      onFocus={onPauseHide}
+      onFocus={holdForKeyboard}
       onBlur={onResumeHide}
     >
       {prev ? (
-        <Link to={`/read/${bookId}/${index}`} className={styles.card}>
+        <Link to={`/read/${bookId}/${index}`} className={styles.link}>
           <span className={styles.label}>
             <ArrowLeft size={14} aria-hidden /> Previous chapter
           </span>
@@ -51,15 +55,15 @@ export function ChapterPager({ bookId, chapters, index, onFinish, ref, floating 
         <span />
       )}
       {next ? (
-        <Link to={`/read/${bookId}/${index + 2}`} className={`${styles.card} ${styles.next}`} onClick={onFinish}>
+        <Link to={`/read/${bookId}/${index + 2}`} className={`${styles.link} ${styles.next}`} onClick={onFinish}>
           <span className={styles.label}>
             Next chapter <ArrowRight size={14} aria-hidden />
           </span>
           <span className={styles.title}>{next.title}</span>
         </Link>
       ) : (
-        <div className={`${styles.card} ${styles.next}`}>
-          <span className={styles.label}>You've reached the end</span>
+        <div className={`${styles.link} ${styles.next}`}>
+          <span className={styles.label}>You’ve reached the end</span>
           <Link to="/" className={styles.title} onClick={onFinish}>
             Back to shelf
           </Link>

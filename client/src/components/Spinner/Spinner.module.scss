@@ -7,12 +7,21 @@
 }
 
 .ring {
-  width: 28px;
-  height: 28px;
-  border: 3px solid var(--surface);
-  border-top-color: var(--accent);
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--surface-hover);
+  border-top-color: var(--text-muted);
   border-radius: 50%;
-  animation: spin 0.8s linear infinite;
+  // Fades in after a moment, so a quick check never flashes it.
+  animation:
+    spin 0.8s linear infinite,
+    appear 240ms 160ms ease-out backwards;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
 }
 
 @keyframes spin {
@@ -23,6 +32,6 @@
 
 @include reduced-motion {
   .ring {
-    animation-duration: 2.4s;
+    animation-duration: 2.4s, 240ms;
   }
 }

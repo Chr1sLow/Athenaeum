@@ -58,7 +58,7 @@ export function ReaderPage() {
 
       {book.isError ? (
         <EmptyState
-          message="This book couldn't be opened. It may have been deleted."
+          message="This book couldn’t be opened. It may have been deleted."
           action={<ButtonLink to="/">Back to shelf</ButtonLink>}
         />
       ) : book.data && !inRange ? (

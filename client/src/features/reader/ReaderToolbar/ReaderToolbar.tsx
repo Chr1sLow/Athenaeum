@@ -1,4 +1,5 @@
 import { House, Info, List, Maximize, Minimize } from 'lucide-react';
+import type { FocusEvent } from 'react';
 import { Link } from 'react-router';
 import { useFullscreen } from '../../../lib/useFullscreen.ts';
 import styles from './ReaderToolbar.module.scss';
@@ -16,6 +17,10 @@ export interface ReaderToolbarProps {
 /** The vertical icon rail in the top-right corner: chapters, full screen, book details, home. */
 export function ReaderToolbar({ bookId, canOpenChapters, visible, onOpenChapters, onPauseHide, onResumeHide }: ReaderToolbarProps) {
   const { fullscreen, supported, toggleFullscreen } = useFullscreen();
+  // Only for the keyboard: after a mouse click the clicked button keeps focus, and shouldn't keep these on screen.
+  const holdForKeyboard = (e: FocusEvent) => {
+    if (e.target.matches(':focus-visible')) onPauseHide();
+  };
 
   return (
     <nav
@@ -23,7 +28,7 @@ export function ReaderToolbar({ bookId, canOpenChapters, visible, onOpenChapters
       aria-label="Reader"
       onMouseEnter={onPauseHide}
       onMouseLeave={onResumeHide}
-      onFocus={onPauseHide}
+      onFocus={holdForKeyboard}
       onBlur={onResumeHide}
     >
       <button type="button" className={styles.item} onClick={onOpenChapters} aria-label="Chapters" disabled={!canOpenChapters}>

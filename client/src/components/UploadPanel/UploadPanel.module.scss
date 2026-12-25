@@ -1,4 +1,7 @@
+@use '../../styles/mixins' as *;
+
 .panel {
+  @include floating;
   position: fixed;
   right: 20px;
   bottom: 20px;
@@ -6,10 +9,7 @@
   width: min(360px, calc(100vw - 40px));
   max-height: 50vh;
   overflow: auto;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface-sunken);
-  box-shadow: 0 16px 40px rgb(0 0 0 / 0.45);
+  overscroll-behavior: contain;
 }
 
 .head {

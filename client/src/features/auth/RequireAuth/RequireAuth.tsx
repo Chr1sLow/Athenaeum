@@ -13,7 +13,7 @@ export function RequireAuth() {
   if (me.isError) {
     return (
       <EmptyState
-        message="Couldn't check whether you're signed in."
+        message="Couldn’t check whether you’re signed in."
         action={<Button onClick={() => void me.refetch()}>Try again</Button>}
       />
     );

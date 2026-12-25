@@ -1,6 +1,8 @@
 import type { BookSummary } from '@athenaeum/shared';
 import { Ellipsis, Trash2, Pin, PinOff } from 'lucide-react';
+import { useState } from 'react';
 import { useDeleteBook, usePinBook } from '../../../api/books.ts';
+import { ConfirmDialog } from '../../../components/ConfirmDialog/ConfirmDialog.tsx';
 import { type MenuItem, Menu } from '../../../components/Menu/Menu.tsx';
 
 export interface BookCardMenuProps {
@@ -12,11 +14,11 @@ export function BookCardMenu({ book }: BookCardMenuProps) {
   const remove = useDeleteBook(book.id);
   const pin = usePinBook(book.id);
 
-  const confirmDelete = () => {
-    if (!window.confirm(`Delete “${book.title}” from your shelf? Its reading progress will be lost too.`)) return;
-    remove.mutate(undefined, {
-      onError: (err) => window.alert(`Couldn’t delete “${book.title}”. ${err.message}`),
-    });
+  const [confirming, setConfirming] = useState(false);
+
+  const closeConfirm = () => {
+    setConfirming(false);
+    remove.reset();
   };
 
   const handlePin = () => {
@@ -33,10 +35,25 @@ export function BookCardMenu({ book }: BookCardMenuProps) {
       label: 'Delete',
       icon: <Trash2 size={16} />,
       danger: true,
-      disabled: remove.isPending,
-      onSelect: confirmDelete,
+      onSelect: () => setConfirming(true),
     },
   ];
 
-  return <Menu label={`Options for ${book.title}`} icon={<Ellipsis size={18} />} look="overlay" items={items} />;
+  return (
+    <>
+      <Menu label={`Options for ${book.title}`} icon={<Ellipsis size={18} />} look="overlay" items={items} />
+      {confirming && (
+        <ConfirmDialog
+          title={`Delete “${book.title}”?`}
+          message="The book, its file and your reading progress will be gone for good."
+          confirmLabel="Delete book"
+          pendingLabel="Deleting…"
+          pending={remove.isPending}
+          error={remove.error && `Couldn’t delete this book. ${remove.error.message}`}
+          onConfirm={() => remove.mutate(undefined)}
+          onClose={closeConfirm}
+        />
+      )}
+    </>
+  );
 }

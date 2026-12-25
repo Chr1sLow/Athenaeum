@@ -61,6 +61,9 @@ describe('searching the shelf', () => {
     await userEvent.type(await searchBox(), 'zzz');
     expect(await screen.findByText('No books match “zzz”.')).toBeInTheDocument();
     expect(bookTitles()).toEqual([]);
+    await userEvent.click(screen.getByRole('button', { name: 'Clear search' }));
+    await waitFor(() => expect(bookTitles()).toHaveLength(3));
+    expect(await searchBox()).toHaveValue('');
   });
 
   it('filters collections by name', async () => {

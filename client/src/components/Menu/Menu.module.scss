@@ -39,16 +39,13 @@
 }
 
 .menu {
+  @include floating;
   position: absolute;
   top: calc(100% + 6px);
   right: 0;
   z-index: 20;
   min-width: 160px;
   padding: 6px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface-sunken);
-  box-shadow: 0 12px 32px rgb(0 0 0 / 0.4);
 
   &[data-align='left'] {
     right: auto;
@@ -71,7 +68,7 @@
 
   &:hover:not(:disabled),
   &:focus-visible {
-    background: var(--surface);
+    background: var(--surface-hover);
     color: var(--text-strong);
   }
 

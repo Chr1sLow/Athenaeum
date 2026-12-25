@@ -33,21 +33,6 @@
   }
 }
 
-// A small dark disc with a pin, top left, on pinned books only. Centred on the same line as the
-// "…" button in the opposite corner (32px at 6px in; this is 24px at 10px in).
-.pinned {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: var(--overlay);
-  color: var(--text-strong);
-}
-
 // The "…" options button in the cover's top-right corner. Hidden until the card is hovered or
 // tabbed into, and kept while its menu is open.
 .menu {
@@ -76,7 +61,7 @@
   line-clamp: 2;
 }
 
-// Author on the left, percentage read on the right.
+// Author on the left; on the right a small pin on pinned books, then the percentage read.
 .meta {
   display: flex;
   align-items: baseline;
@@ -91,11 +76,18 @@
   color: var(--text);
 }
 
-.percent {
+.marks {
+  display: flex;
   flex-shrink: 0;
+  gap: 6px;
+  align-items: center;
   margin-left: auto;
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
+}
+
+.pinned {
+  display: grid;
 }
 
 // It steps forward on its shelf.

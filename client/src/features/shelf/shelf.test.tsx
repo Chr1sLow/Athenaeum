@@ -159,11 +159,12 @@ describe('deleting a book', () => {
 
   it('deletes the book after you confirm, and takes it off the shelf and out of its collections', async () => {
     const api = shelfApi();
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
     const menu = await openMenu('The Lantern Road');
     await userEvent.click(within(menu).getByRole('menuitem', { name: 'Delete' }));
 
-    expect(confirm).toHaveBeenCalledWith(expect.stringContaining('The Lantern Road'));
+    const dialog = screen.getByRole('dialog', { name: 'Delete “The Lantern Road”?' });
+    expect(callsTo(api, 'DELETE /books/b1')).toHaveLength(0);
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Delete book' }));
     await waitFor(() => expect(callsTo(api, 'DELETE /books/b1')).toHaveLength(1));
     await waitFor(() => expect(screen.queryByRole('heading', { name: 'The Lantern Road' })).not.toBeInTheDocument());
     expect(screen.getByRole('heading', { name: 'Paper Moons' })).toBeInTheDocument();
@@ -175,9 +176,11 @@ describe('deleting a book', () => {
 
   it('keeps the book when you cancel', async () => {
     const api = shelfApi();
-    vi.spyOn(window, 'confirm').mockReturnValue(false);
     const menu = await openMenu('The Lantern Road');
     await userEvent.click(within(menu).getByRole('menuitem', { name: 'Delete' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Options for The Lantern Road' })).toHaveFocus();
 
     expect(callsTo(api, 'DELETE /books/b1')).toHaveLength(0);
     expect(screen.getByRole('heading', { name: 'The Lantern Road' })).toBeInTheDocument();
@@ -186,12 +189,12 @@ describe('deleting a book', () => {
 
   it("says why when the server can't delete it, and keeps it on the shelf", async () => {
     shelfApi({ status: 500, body: { error: 'Something went wrong.' } });
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
-    const alert = vi.spyOn(window, 'alert').mockImplementation(() => {});
     const menu = await openMenu('The Lantern Road');
     await userEvent.click(within(menu).getByRole('menuitem', { name: 'Delete' }));
 
-    await waitFor(() => expect(alert).toHaveBeenCalledWith(expect.stringContaining('Something went wrong.')));
+    await userEvent.click(screen.getByRole('button', { name: 'Delete book' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Something went wrong.');
     expect(screen.getByRole('heading', { name: 'The Lantern Road' })).toBeInTheDocument();
   });
 });

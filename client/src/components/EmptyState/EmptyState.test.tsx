@@ -11,7 +11,7 @@ describe('EmptyState', () => {
   });
 
   it('labels its region with the title, at the heading level asked for', () => {
-    render(<EmptyState title="Page not found" headingLevel={1} message="That page doesn't exist." />);
+    render(<EmptyState title="Page not found" headingLevel={1} message="That page doesn’t exist." />);
     expect(screen.getByRole('heading', { level: 1, name: 'Page not found' })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Page not found' })).toBeInTheDocument();
   });

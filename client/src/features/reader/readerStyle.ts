@@ -3,7 +3,8 @@ import type { CSSProperties } from 'react';
 
 /** Reader themes: page background, body text, headings. */
 export const THEMES: Record<ReaderTheme, { bg: string; text: string; heading: string; muted: string; surface: string }> = {
-  site: { bg: '#1d1e20', text: '#b8bcc0', heading: '#d9dcdf', muted: '#7d8186', surface: '#2a2b2e' },
+  // The rest of the app's colours (tokens.scss), with the text a step softer for long reading.
+  site: { bg: '#151413', text: '#b9b3a9', heading: '#ece8e0', muted: '#958f87', surface: '#201f1d' },
   dim: { bg: '#1a1917', text: '#9d968b', heading: '#c4bdb2', muted: '#6f695f', surface: '#26241f' },
   sepia: { bg: '#f4ecd8', text: '#4a3f35', heading: '#2f271f', muted: '#8a7b68', surface: '#e9dfc6' },
   light: { bg: '#fbfbfa', text: '#2b2b2b', heading: '#111111', muted: '#7a7a78', surface: '#efefed' },

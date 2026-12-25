@@ -2,6 +2,7 @@ import type { BookDetail } from '@athenaeum/shared';
 import { useEffect, useRef } from 'react';
 import { CloseButton } from '../../../components/CloseButton/CloseButton.tsx';
 import { formatCount } from '../../../lib/format.ts';
+import { useDialogFocus } from '../../../lib/useDialogFocus.ts';
 import { ChapterDrawerItem } from '../ChapterDrawerItem/ChapterDrawerItem.tsx';
 import styles from './ChapterDrawer.module.scss';
 
@@ -14,11 +15,11 @@ export interface ChapterDrawerProps {
 
 /** The panel that slides in from the right listing every chapter. Escape closes it. */
 export function ChapterDrawer({ book, current, onClose }: ChapterDrawerProps) {
-  const closeRef = useRef<HTMLButtonElement>(null);
+  const drawerRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(drawerRef);
   const currentRef = useRef<HTMLAnchorElement>(null);
 
   useEffect(() => {
-    closeRef.current?.focus();
     currentRef.current?.scrollIntoView?.({ block: 'center' });
   }, []);
 
@@ -31,10 +32,10 @@ export function ChapterDrawer({ book, current, onClose }: ChapterDrawerProps) {
   return (
     <>
       <div className={styles.backdrop} onClick={onClose} aria-hidden />
-      <div role="dialog" aria-modal="true" aria-label={book.title} className={styles.drawer}>
+      <div ref={drawerRef} role="dialog" aria-modal="true" aria-label={book.title} tabIndex={-1} className={styles.drawer}>
         <header className={styles.head}>
           <h2>{book.title}</h2>
-          <CloseButton ref={closeRef} onClick={onClose} />
+          <CloseButton onClick={onClose} />
         </header>
         <p className={styles.sub}>
           {book.chapterCount} chapters · {formatCount(book.wordCount)} words

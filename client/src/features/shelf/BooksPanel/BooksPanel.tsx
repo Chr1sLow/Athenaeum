@@ -1,6 +1,7 @@
 import type { BookSummary } from '@athenaeum/shared';
 import { useSearchParams } from 'react-router';
 import { useReorderBooks } from '../../../api/books.ts';
+import { Button } from '../../../components/Button/Button.tsx';
 import { EmptyState } from '../../../components/EmptyState/EmptyState.tsx';
 import { FormError } from '../../../components/FormError/FormError.tsx';
 import { SegmentedControl } from '../../../components/SegmentedControl/SegmentedControl.tsx';
@@ -17,13 +18,14 @@ export interface BooksPanelProps {
   books: BookSummary[];
   /** The shelf search; blank shows every book. */
   query: string;
+  onClearSearch(): void;
 }
 
 /**
  * The shelf's Books tab: the books standing on shelves, pinned ones first. Moving a book, in whatever
  * order is showing, saves what you see as "My order". The order showing is kept in the address (?sort=).
  */
-export function BooksPanel({ books, query }: BooksPanelProps) {
+export function BooksPanel({ books, query, onClearSearch }: BooksPanelProps) {
   const [params, setParams] = useSearchParams();
   const sort = sortFromAddress(params);
   const reorder = useReorderBooks();
@@ -49,7 +51,11 @@ export function BooksPanel({ books, query }: BooksPanelProps) {
     saveOrder(ids);
   };
 
-  if (found.length === 0) return <EmptyState message={`No books match “${query.trim()}”.`} />;
+  if (found.length === 0) {
+    return (
+      <EmptyState message={`No books match “${query.trim()}”.`} action={<Button onClick={onClearSearch}>Clear search</Button>} />
+    );
+  }
 
   // While a search hides some of the books, there is no telling where among them one should go.
   const canMove = found.length === books.length && books.length > 1;

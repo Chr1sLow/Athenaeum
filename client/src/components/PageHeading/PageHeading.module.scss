@@ -36,13 +36,21 @@
 
 .subtitle {
   margin: 6px 0 0;
-  color: var(--text);
+  color: var(--text-muted);
 }
 
+// Quiet buttons are pulled out by their own padding, so the last label lines up with the page's right edge.
 .actions {
   display: flex;
   flex-shrink: 0;
   gap: 8px;
+  margin-right: -12px;
+}
+
+@include below(sm) {
+  .actions {
+    margin-right: 0;
+  }
 }
 
 @include below(lg) {

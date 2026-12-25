@@ -28,8 +28,7 @@ export function AdminPage() {
   if (tables.isError) {
     return (
       <EmptyState
-        variant="card"
-        title="Couldn't load the database"
+        title="Couldn’t load the database"
         headingLevel={1}
         message={tables.error.message}
         action={<Button onClick={() => void tables.refetch()}>Try again</Button>}
@@ -38,7 +37,7 @@ export function AdminPage() {
   }
 
   const current = tables.data.find((t) => t.name === params.get('table')) ?? tables.data[0];
-  if (!current) return <EmptyState variant="card" title="The database has no tables" headingLevel={1} />;
+  if (!current) return <EmptyState title="The database has no tables" headingLevel={1} />;
 
   const view = readView(params);
   const row = readRow(params);

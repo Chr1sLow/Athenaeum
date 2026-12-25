@@ -4,11 +4,11 @@ import styles from './StatusBanner.module.scss';
 
 const MESSAGES = {
   'db-down': {
-    title: "Can't reach the database.",
+    title: "Can’t reach the database.",
     hint: 'Start Docker Desktop, then run npm run db:up.',
   },
   'server-down': {
-    title: "Can't reach the Athenaeum server.",
+    title: "Can’t reach the Athenaeum server.",
     hint: 'Run npm run dev from the project folder.',
   },
 } as const;

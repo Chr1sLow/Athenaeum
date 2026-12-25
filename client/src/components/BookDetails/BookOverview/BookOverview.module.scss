@@ -1,6 +1,6 @@
 @use '../../../styles/mixins' as *;
 
-// The text stands on the cover's bottom edge: when there's little to say (many books have no
+// The cover stands on a short shelf in the margin, and the text ends level with it: when there's little to say (many books have no
 // description), it stays together as one block and the spare height goes above the title.
 .overview {
   display: grid;
@@ -8,13 +8,28 @@
   column-gap: var(--book-gap);
 }
 
-.cover {
+.shelf {
+  --shelf-board: 10px;
+
   position: relative;
   grid-area: cover;
   align-self: start;
+  padding: 0 12px var(--shelf-board);
+
+  &::after {
+    @include shelf-board;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    border-radius: 2px;
+  }
+}
+
+.cover {
+  position: relative;
   aspect-ratio: 2 / 3;
   overflow: hidden;
-  border-radius: var(--radius);
+  border-radius: 6px 6px 0 0;
   background: var(--surface);
 }
 
@@ -52,8 +67,8 @@
     grid-template: 'cover intro' auto 'body body' auto / var(--book-margin) minmax(0, 1fr);
   }
 
-  .cover {
-    border-radius: var(--radius-sm);
+  .shelf {
+    padding-inline: 8px;
   }
 
   .intro {

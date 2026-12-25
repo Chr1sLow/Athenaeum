@@ -10,18 +10,15 @@
   gap: 12px;
   padding: 56px 16px 16px;
   outline: none;
-  // Dark and blurred, so the text behind doesn't show around the picture.
-  background: rgb(0 0 0 / 0.94);
-  backdrop-filter: blur(8px);
+  background: var(--bg);
   animation: fade 120ms ease;
 }
 
 .image {
   max-width: min(100%, 1100px);
   max-height: 100%;
-  border-radius: 12px;
+  border-radius: 6px;
   object-fit: contain;
-  box-shadow: 0 24px 64px rgb(0 0 0 / 0.6);
 }
 
 .close {

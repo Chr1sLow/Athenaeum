@@ -17,7 +17,7 @@ export interface SearchFieldProps
 export function SearchField({ label, onChange, size = 'compact', shortcutHint, ...rest }: SearchFieldProps) {
   return (
     <label className={`${styles.field} ${size === 'large' ? styles.large : ''}`}>
-      <Search size={size === 'large' ? 20 : 18} aria-hidden />
+      <Search size={18} aria-hidden />
       <input
         type="search"
         aria-label={label}

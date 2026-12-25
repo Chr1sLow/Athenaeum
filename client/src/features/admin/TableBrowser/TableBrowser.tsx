@@ -41,16 +41,16 @@ export function TableBrowser({ table, view, selected, phoneShows, onViewChange }
       if (!window.confirm(question)) return;
       remove.mutate(rowKey(table, row), {
         onSuccess: () => onViewChange(view),
-        onError: (err) => window.alert(`Couldn't delete the row. ${err.message}`),
+        onError: (err) => window.alert(`Couldn’t delete the row. ${err.message}`),
       });
     },
     onResetPassword: isUsers
       ? (row) => {
           const email = String(row.email);
-          if (!window.confirm(`Give ${email} a new temporary password? They'll be signed out everywhere.`)) return;
+          if (!window.confirm(`Give ${email} a new temporary password? They’ll be signed out everywhere.`)) return;
           reset.mutate(String(row.id), {
             onSuccess: ({ password }) => setIssued({ email, password }),
-            onError: (err) => window.alert(`Couldn't reset the password. ${err.message}`),
+            onError: (err) => window.alert(`Couldn’t reset the password. ${err.message}`),
           });
         }
       : undefined,
@@ -63,7 +63,7 @@ export function TableBrowser({ table, view, selected, phoneShows, onViewChange }
   if (rows.isPending) {
     list = <PageSkeleton label={`Loading ${table.name}`} height="40vh" />;
   } else if (rows.isError) {
-    list = <EmptyState message={`Couldn't load ${table.name}. ${rows.error.message}`} />;
+    list = <EmptyState message={`Couldn’t load ${table.name}. ${rows.error.message}`} />;
   } else if (!rows.data.rows.length) {
     list = <EmptyState message={view.q ? `No rows match “${view.q}”.` : 'This table is empty.'} />;
   } else {

@@ -39,13 +39,13 @@ describe('connection warnings', () => {
   it('tells you to start Docker when the database is down', async () => {
     mockApi({ 'GET /health': { status: 503, body: { status: 'degraded', db: 'down', time: '' } } });
     renderApp('/login');
-    expect(await screen.findByText("Can't reach the database.", { exact: false })).toBeInTheDocument();
+    expect(await screen.findByText("Can’t reach the database.", { exact: false })).toBeInTheDocument();
   });
 
   it('tells you to start the server when it is unreachable', async () => {
     mockApi({ 'GET /health': 'network-error', 'GET /auth/me': 'network-error' });
     renderApp('/');
-    expect(await screen.findByText("Can't reach the Athenaeum server.", { exact: false })).toBeInTheDocument();
-    expect(await screen.findByText("Couldn't check whether you're signed in.")).toBeInTheDocument();
+    expect(await screen.findByText("Can’t reach the Athenaeum server.", { exact: false })).toBeInTheDocument();
+    expect(await screen.findByText("Couldn’t check whether you’re signed in.")).toBeInTheDocument();
   });
 });

@@ -1,6 +1,6 @@
 ---
 name: Athenaeum
-description: A private reading app for your own novels, drawn as a printed page in reverse.
+description: A private reading app for your own novels, drawn as a simple bookshelf in a dark room.
 colors:
   bg: "#151413"
   surface: "#201f1d"
@@ -9,10 +9,12 @@ colors:
   border: "#2c2a28"
   text: "#c9c4bb"
   text-strong: "#ece8e0"
-  text-muted: "#8f8a82"
+  text-muted: "#958f87"
   accent: "#ece8e0"
   accent-hover: "#f7f4ee"
   accent-contrast: "#151413"
+  shelf-top: "#57473b"
+  shelf-front: "#35291f"
   selection: "rgb(236 232 224 / 0.22)"
   danger: "#e5484d"
   danger-bg: "#3a1d20"
@@ -92,7 +94,7 @@ components:
 
 # Design System: Athenaeum
 
-<!-- Scope: "Ink" is the replacement for the earlier grey + purple look. It is fully built on /login and /signup, on the shelf (/), on the book page (/book/:id), on the collection page (/collections/:id), and in the app-wide tokens, header, Button (primary, quiet), Tabs and TextField. The reader and admin pages inherit Ink colours through the tokens but have not been redesigned yet; their layouts are not Ink decisions. -->
+<!-- Scope: "Ink" is the replacement for the earlier grey + purple look. It is fully built on /login and /signup, on the shelf (/), on the book page (/book/:id), on the collection page (/collections/:id), in the reader (/read/:id/:chapter), in every dialog, menu and empty state, and in the app-wide tokens and UI kit. The admin pages inherit Ink colours through the tokens but have not been redesigned; their layouts are not Ink decisions. -->
 
 ## Overview
 
@@ -100,13 +102,15 @@ components:
 
 A printed page in reverse. The ground is a warm near-black, the type is a warm off-white, and there is no accent colour: the strongest thing on any screen is off-white ink, used for headings, typed text and the single primary action. Everything else steps down through warm greys. The world refuses the category default of a bordered card on grey with a coloured button and uppercase field labels.
 
+What stands in that dark room is a bookshelf. Books stand on dark walnut boards wherever they appear (the shelf, a collection, a book's own page), an empty page is an empty board, and a few drawn spines stand in for a logo. The wood and the cloth are flat colour: no grain, no texture, no shadows.
+
 Density is low and the voice is quiet. A screen offers one thing to do, set in a narrow centred column with generous space above it; secondary text and inactive navigation sit back in warm grey until hovered or current. Depth comes from fill, never from lines or shadows: a field is a slightly lighter warm patch with no border, and focus is a halo, not an outline.
 
 One family (Geist) in two weights carries the whole interface. Motion is limited to short colour and fill fades.
 
 **Key Characteristics:**
 - Warm near-black ground, warm off-white ink, warm grey for everything secondary.
-- No hue in the interface chrome except danger red.
+- No hue in the interface chrome except danger red. The boards and book cloth are furniture, not chrome.
 - Geist only, regular (400) and semibold (600).
 - Filled, borderless fields with an 8px radius; the fill is the edge.
 - Focus is a two-ring halo: ground colour, then warm grey.
@@ -124,18 +128,23 @@ A single warm neutral ramp from near-black to off-white, with red reserved for e
 - **Warm Ash** (`surface`): field fills and raised controls; one step above the ground.
 - **Lifted Ash** (`surface-hover`): hover and focus fill for fields and default buttons.
 - **Sunken Ash** (`surface-sunken`): fills that sit between ground and surface, such as a text button's hover.
-- **Hairline** (`border`): the 1px edge of default (secondary) buttons. Not used on fields.
+- **Hairline** (`border`): pane dividers in the admin dashboard. Not used on fields, buttons, menus or dialogs.
 - **Page Text** (`text`): running body text.
 - **Off-White** (`text-strong`): headings, typed input text, the caret, the wordmark, emphasized links.
 - **Warm Grey** (`text-muted`): field labels, hints, inactive navigation, icon buttons at rest, and the outer ring of the focus halo.
 - **Ink Wash** (`selection`): text selection, off-white at 22% opacity.
 
+### Shelf
+- **Walnut** (`shelf-top` over `shelf-front`): the boards. A 3px lit top edge over a front in shadow, drawn only by the `shelf-board` mixin.
+- **Book Cloth** (`cloth-1` to `cloth-8`: moss, ink blue, oxblood, ochre, slate, clay, teal, umber): the binding of a book with no cover image, chosen by its title, and the drawn spines. Lettering on it is `cover-text`, at least 5.6:1 on every cloth. Never used for controls or text.
+- **Cover Edge** (`cover-edge`): a white hairline at 10% inside the edge of every cover, so dark art doesn't melt into the page.
+
 ### Danger
-- **Signal Red** (`danger`): the edge of a destructive button on hover.
-- **Oxblood Wash** (`danger-bg`) with **Coral Text** (`danger-text`): the form error banner.
+- **Signal Red** (`danger`): mixed into a destructive button's fill on hover.
+- **Oxblood Wash** (`danger-bg`) with **Coral Text** (`danger-text`): the form error banner and the button that deletes, in a confirm dialog.
 
 ### Named Rules
-**The No Hue Rule.** Interface chrome carries no colour except danger red. Emphasis comes from brightness: off-white beats warm grey. Book covers and illustrations are content and keep their own colour.
+**The No Hue Rule.** Interface chrome carries no colour except danger red. Walnut and cloth belong to shelves and books only. Emphasis comes from brightness: off-white beats warm grey. Book covers and illustrations are content and keep their own colour.
 
 **The Token-Only Rule.** Every colour is a CSS variable in `client/src/styles/tokens.scss`; no component stylesheet contains a hex value.
 
@@ -146,7 +155,7 @@ A single warm neutral ramp from near-black to off-white, with red reserved for e
 **Character:** A plain, slightly technical grotesque used in only two weights. Hierarchy is made with size, weight and the off-white/warm-grey split, never with capitals or letter-spacing.
 
 ### Hierarchy
-- **Headline** (600, 36px, line-height 1.1, -0.03em; 30px at 560px and below): the one page title, centred and balanced ("Log in", "Create your account").
+- **Headline** (600, 36px, line-height 1.1, -0.03em; 26px at 720px and below): the one page title (a book, a collection). The sign-in title is 30px (26px on phones), on the left edge of its form.
 - **Title** (600, 18px, -0.01em; 17px at 720px and below): the "Athenaeum" wordmark in the header.
 - **Body** (400, 16px, line-height 1.5): base text and input text. Input text is off-white.
 - **Navigation** (400, 15px): header text links.
@@ -170,7 +179,7 @@ Breakpoints are max-width: 480, 560, 640 and 720px.
 
 ## Elevation & Depth
 
-Ink is flat. There are no elevation shadows; depth is tonal, one fill step at a time (ground, then ash, then lifted ash on hover or focus). The only box-shadows are focus halos and the autofill repaint.
+Ink is flat. Depth is tonal, one fill step at a time (ground, then ash, then lifted ash on hover or focus). Dialogs and the chapter drawer sit on a dark backdrop with no border and no shadow. The one soft shadow (`--float-shadow`, through the `floating` mixin) is for what opens on top of covers with no backdrop: menus and the upload panel.
 
 ### Shadow Vocabulary
 - **Focus halo** (`--focus-ring`: 2px of ground colour, then 2px of warm grey): keyboard focus on buttons, links and icon buttons.
@@ -181,7 +190,7 @@ Ink is flat. There are no elevation shadows; depth is tonal, one fill step at a 
 
 ## Shapes
 
-Gently rounded rectangles (8px) for fields, buttons and banners; small inner controls such as the password reveal button use 6px; book covers use 12px, or 6px on the top corners only when they stand on a shelf board. No pills and no decorative borders. The one round shape is a control drawn on top of a cover (the "…" menu button and the pinned mark): a dark translucent disc reads on any cover art, where a rounded square would look like part of the picture. The account avatar is also round.
+Gently rounded rectangles (8px) for fields, buttons and banners; small inner controls such as the password reveal button use 6px; book covers use 6px on the top corners only, because they always stand on a board. No pills and no decorative borders. The one round shape is a control drawn on top of a cover (the "…" menu button): a dark translucent disc reads on any cover art, where a rounded square would look like part of the picture. The account avatar is also round.
 
 ## Components
 
@@ -192,7 +201,8 @@ Quiet until it matters: one bright slab per screen.
 - **Focus:** the two-ring focus halo.
 - **Disabled:** 55% opacity, not-allowed cursor; the label changes to the pending text ("Logging in…").
 - **Quiet:** a secondary action beside a heading or tabs ("+ Add book", "+ New collection"). Borderless and transparent, 36px tall, a 16px plus icon and a 14px warm grey label; hover fills it with warm ash and turns the label off-white. Beside the shelf tabs it is pulled out by its own padding so the label lines up with the grid edge. At 560px and below it shrinks to a 36px icon-only square on a faint ash fill (the label stays for screen readers).
-- **Secondary, icon, text and danger variants** exist in the UI kit and take Ink colours from the tokens, but no Ink surface has used them yet; their shapes are not yet confirmed Ink decisions.
+- **Secondary:** warm ash fill, no border ("Cancel", "Clear search"). **Danger:** oxblood wash with coral text, only as the last button of a confirm dialog; on a page, "Delete" is a quiet button.
+- **Text and icon variants** are used by the admin dashboard and small controls.
 
 ### Inputs / Fields
 - **Style:** filled warm ash, no border, 8px radius, 48px tall, 16px side padding, 16px off-white text, off-white caret.
@@ -210,29 +220,46 @@ A single banner at the top of the form: oxblood wash, coral 14px text, 8px radiu
 - **Header:** transparent bar on the ground; "Athenaeum" wordmark in off-white semibold, left.
 - **Signed-out links:** "Log in" and "Sign up" as plain 15px text, 28px apart; the current page is off-white, the other warm grey, hover goes to off-white.
 
+- **Signed in:** a 40px search field (280px at most) and a warm ash account circle, both at the right. The search and account are quiet so the books are the brightest thing on the page.
+
+### Dialogs
+A sunken ash panel, 12px radius, with an 18px semibold title. No border, rule or shadow. Focus starts on the first field, stays inside, and returns to the button that opened it. Deleting always goes through `ConfirmDialog`: the title asks ("Delete “Dune”?"), one line says what is lost, focus starts on Cancel, and errors show inside it.
+
+### Empty states
+Where books or collections will stand, the words stand on a bare full-width board (`EmptyState variant="shelf"`). A search with no matches is plain text with "Clear search". A page that doesn't exist shows the drawn spines with one book missing.
+
+### Spines
+Nine plain spines on a short board, one leaning, in book cloth colours: above the sign-in form and on the 404 page. The app icon is the same idea with four. Decoration only, never a button.
+
+### Reader
+The page is the app's own ground, so opening a book doesn't change the room; text is a step softer than elsewhere (`#b9b3a9`, 8.8:1). Previous and next are two plain links on the text column's edges; while the controls are showing they sit in a strip of the page's colour that the text fades into. The chapter drawer is a full-height panel flush with the right edge, with the same plain rows as the book page's chapter list.
+
+### Loading
+Blank covers on a board for the shelf, a flat block for other pages, a small ring while checking the session. All of them wait 160ms before fading in, so quick loads never flash.
+
 ### Tabs
 Where tabs are the page's title (the shelf's "Books · Collections"): 22px semibold words (19px at 560px and below), 28px apart, with no fill, rule or underline. The current tab is off-white and the others warm grey (hover lifts them to page text); a 14px regular warm grey count follows each label. The page's one action sits at the right end of the same row.
 
 ### Bookshelf
-The shelf page's Books and Collections stand on boards, like a bookcase: as many full-width shelves as they need, each with the same board as the collection shelf (10px, a 3px lifted-ash top edge over warm ash), running edge to edge even under a single book. Books fill equal columns with a 20px gap: six to a shelf on desktop (covers about 177 by 265px), then five, four, three, and two on phones. Collections are each only as wide as their own covers, always 36px apart (22px on phones), however many books they hold. Everything is at full brightness, because nothing is "open" here. On hover a cover steps forward (4% bigger, from its base). Dragging works as on the collection shelf, across shelves too; a dragged cover rises 10px and hides the titles it passes. The order choices ("My order", "Recent", "A–Z") are the plain segmented control above the books.
+The shelf page's Books and Collections stand on boards, like a bookcase: as many full-width shelves as they need, each with the same board as the collection shelf (10px of walnut with a 3px lit top edge), running edge to edge even under a single book. Books fill equal columns with a 20px gap: six to a shelf on desktop (covers about 177 by 265px), then five, four, three, and two on phones. Collections are each only as wide as their own covers, always 36px apart (22px on phones), however many books they hold. Everything is at full brightness, because nothing is "open" here. On hover a cover steps forward (4% bigger, from its base). Dragging works as on the collection shelf, across shelves too; a dragged cover rises 10px and hides the titles it passes. The order choices ("My order", "Recent", "A–Z") are the plain segmented control above the books.
 
 ### Collection on the shelf
 Its first four books standing together: the first in front at the size of a book on the Books tab (smaller on phones, so two collections fit on a shelf), the others behind it to the right, 22px apart, each 5% shorter and darker than the one before. An empty collection is one blank warm ash cover with a small icon. The name (two lines at most) and count hang under the board.
 
 ### Book card
-A 2:3 cover, rounded 6px on top only because it stands on a board, then under the board the title (15px off-white, two lines at most), then the author in page text with the percentage read right-aligned in warm grey tabular numerals. The cover carries no chips or labels: only a 3px progress line along its bottom edge once reading has started, a 24px pinned disc (overlay fill, off-white filled pin) in the top-left corner of pinned books, and the "…" menu disc top-right, shown on hover or focus (always on touch screens).
+A 2:3 cover, rounded 6px on top only because it stands on a board, then under the board the title (15px off-white, two lines at most), then the author in page text with, right-aligned in warm grey, a small filled pin on pinned books and the percentage read in tabular numerals. The cover carries no chips or labels: only a 3px progress line along its bottom edge once reading has started, and the "…" menu disc top-right, shown on hover or focus (always on touch screens).
 
 ### Book page
-Two columns, 220px and the rest, 48px apart, shared by everything on the page, so the title, the button and the chapter names all start on one line. The cover (12px radius, with the shelf's progress line) hangs in the left column. Beside it: the title (headline size, left-aligned), the author (18px page text), one 14px warm grey line of facts spaced 20px apart with no dots or rules ("5 of 26 chapters read", "56,815 words", "PDF"), the description cut to four lines with "Show more", then the chapter you're on above the off-white Continue button and a quiet download. That block stands on the cover's bottom edge. At 720px and below the cover shrinks to 112px beside the title and the rest runs full width.
+Two columns, 220px and the rest, 48px apart, shared by everything on the page, so the title, the button and the chapter names all start on one line. The cover, with the shelf's progress line, stands in the left column on a short board of its own, as wide as the column. Beside it: the title (headline size, left-aligned), the author (18px page text), one 14px warm grey line of facts spaced 20px apart with no dots or rules ("5 of 26 chapters read", "56,815 words", "PDF"), the description cut to four lines with "Show more", then the chapter you're on above the off-white Continue button and a quiet download. That block ends level with the board or below it. At 720px and below the shelf shrinks to 112px beside the title and the rest runs full width.
 
 ### Chapter list
 Plain rows with no fill, rule or number: name in page text, words and minutes in warm grey tabular numerals. Read chapters drop to warm grey with a tick; the current one has a warm ash fill. The box for marking a chapter read appears on hover or focus (always, at half strength, on touch screens). The heading, search, filter and sort order sit in the left column and stay in view while the list scrolls. The filter is the plain segmented control: just words, brightness marking the pressed one. On phones names wrap to two lines, because names in a series often differ only at the end.
 
 ### Collection shelf
-A collection's books are its tabs, drawn as covers (96 by 144px, rounded on top only) standing on one full-width board: 10px tall, a 3px lifted-ash top edge over a warm ash front. The open book is at full brightness and 12% bigger, as if it stepped forward; the others sit back at 60%. Titles hang under the board in 13px warm grey, two lines at most, off-white for the open one. The shelf scrolls sideways and the board stays put. A dragged book lifts 10px off the board and follows the pointer exactly, while the others slide aside in 180ms. The order choices ("My order", "Date added", "A–Z") are a plain segmented control above it, left out when there is only one book. At 720px and below the covers are 76 by 114px.
+A collection's books are its tabs, drawn as covers (96 by 144px, rounded on top only) standing on one full-width board: 10px of walnut. The open book is at full brightness and 12% bigger, as if it stepped forward; the others sit back at 60%. Titles hang under the board in 13px warm grey, two lines at most, off-white for the open one. The shelf scrolls sideways and the board stays put. A dragged book lifts 10px off the board and follows the pointer exactly, while the others slide aside in 180ms. The order choices ("My order", "Date added", "A–Z") are a plain segmented control above it, left out when there is only one book. At 720px and below the covers are 76 by 114px.
 
 ### Mode Switch Line
-One centred 14px line under the form: a warm grey question followed by an off-white semibold link ("New here? Create an account"), underlined only on hover with a 4px offset.
+One 14px line under the form, on its left edge: a warm grey question followed by an off-white semibold link ("New here? Create an account"), underlined only on hover with a 4px offset.
 
 ## Do's and Don'ts
 
@@ -249,5 +276,7 @@ One centred 14px line under the form: a warm grey question followed by an off-wh
 - **Don't** put a border or a bright outline on a text field.
 - **Don't** use uppercase or letter-spaced labels.
 - **Don't** add a third font weight or a second UI family.
-- **Don't** use shadows to lift cards or panels.
+- **Don't** use shadows to lift cards or dialogs.
+- **Don't** put gradients on covers or panels, or texture on the wood.
+- **Don't** use `window.confirm` or `window.alert`; use `ConfirmDialog`.
 - **Don't** wrap a single-task form in a bordered card.

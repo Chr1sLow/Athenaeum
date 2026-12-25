@@ -6,7 +6,7 @@
 .track {
   height: 4px;
   border-radius: 2px;
-  background: var(--surface);
+  background: var(--surface-hover);
 
   .fill {
     transition: width 150ms linear;

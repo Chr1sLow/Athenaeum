@@ -23,7 +23,7 @@ export function CollectionPage() {
 
   if (collection.isPending) return <PageSkeleton label="Loading collection" height="50vh" />;
   if (collection.isError || !collection.data) {
-    return <EmptyState message="This collection doesn't exist." action={<ButtonLink to="/">Back to shelf</ButtonLink>} />;
+    return <EmptyState message="This collection doesn’t exist." action={<ButtonLink to="/">Back to shelf</ButtonLink>} />;
   }
 
   const { books } = collection.data;
@@ -40,7 +40,7 @@ export function CollectionPage() {
 
       {books.length === 0 ? (
         <EmptyState
-          variant="outlined"
+          variant="shelf"
           message="No books in this collection yet."
           action={
             <Button variant="primary" icon={<Plus size={18} />} onClick={startEditing}>

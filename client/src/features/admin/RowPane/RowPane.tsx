@@ -68,7 +68,7 @@ export function RowPane({ table, row, actions, hiddenOnPhone }: RowPaneProps) {
       }
     >
       <FieldList columns={table.columns} row={row} />
-      {locked && <p className={styles.hint}>This is your own account, so it can't be deleted or reset from here.</p>}
+      {locked && <p className={styles.hint}>This is your own account, so it can’t be deleted or reset from here.</p>}
     </Pane>
   );
 }

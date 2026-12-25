@@ -1,3 +1,5 @@
+@use '../../../styles/mixins' as *;
+
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
@@ -13,16 +15,15 @@
   width: 100%;
   padding: 0;
   overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 10px;
+  border: 0;
+  border-radius: 6px;
   background: var(--surface);
   cursor: zoom-in;
   aspect-ratio: 3 / 4;
-  transition: transform 120ms var(--ease), border-color 120ms var(--ease);
+  transition: opacity 120ms var(--ease);
 
-  &:hover {
-    border-color: var(--accent);
-    transform: translateY(-2px);
+  @include hover {
+    opacity: 0.8;
   }
 
   img {

@@ -26,6 +26,22 @@ $breakpoints: (
   }
 }
 
+// Hover styles, only where there is a real pointer: on touch screens a tapped control would stay lit.
+@mixin hover {
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      @content;
+    }
+  }
+}
+
+// A menu or panel floating over the page.
+@mixin floating {
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--float-shadow);
+}
+
 // One line, cut off with "…". The element (or its flex/grid parent) needs a bounded width.
 @mixin ellipsis {
   overflow: hidden;
@@ -38,7 +54,7 @@ $breakpoints: (
   content: '';
   position: absolute;
   height: var(--shelf-board);
-  background: linear-gradient(var(--surface-hover) 3px, var(--surface) 3px);
+  background: linear-gradient(var(--shelf-top) 3px, var(--shelf-front) 3px);
 }
 
 // Small caps labels above fields, like the ones in the admin dashboard.

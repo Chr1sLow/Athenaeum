@@ -15,7 +15,7 @@
   opacity: 1;
   transition: opacity 200ms ease;
 
-  &:focus-within {
+  &:has(:focus-visible) {
     opacity: 1;
     pointer-events: auto;
   }

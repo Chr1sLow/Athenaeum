@@ -8,7 +8,7 @@
 .inner {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 16px;
   height: 100%;
 }
 
@@ -21,11 +21,11 @@
   text-decoration: none;
 }
 
-// Grows up to 340px, but shrinks first on narrow screens so the account button stays visible.
+// Sits by the account button. It shrinks first on narrow screens, so that button stays visible.
 .search {
-  flex: 0 1 340px;
+  flex: 0 1 280px;
   min-width: 0;
-  margin: 0 auto;
+  margin-left: auto;
 }
 
 .actions {
@@ -46,8 +46,11 @@
   text-decoration: none;
   transition: color 120ms var(--ease);
 
-  &:hover,
   &[aria-current='page'] {
+    color: var(--text-strong);
+  }
+
+  @include hover {
     color: var(--text-strong);
   }
 }

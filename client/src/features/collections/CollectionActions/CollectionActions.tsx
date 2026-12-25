@@ -1,8 +1,10 @@
 import type { CollectionDetail } from '@athenaeum/shared';
 import { Pencil, Trash2 } from 'lucide-react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useDeleteCollection } from '../../../api/collections.ts';
 import { Button } from '../../../components/Button/Button.tsx';
+import { ConfirmDialog } from '../../../components/ConfirmDialog/ConfirmDialog.tsx';
 
 export interface CollectionActionsProps {
   collection: Pick<CollectionDetail, 'id' | 'name'>;
@@ -14,19 +16,34 @@ export function CollectionActions({ collection, onEdit }: CollectionActionsProps
   const remove = useDeleteCollection(collection.id);
   const navigate = useNavigate();
 
-  const confirmDelete = () => {
-    if (!window.confirm(`Delete the collection “${collection.name}”? The books stay on your shelf.`)) return;
-    remove.mutate(undefined, { onSuccess: () => navigate('/', { replace: true }) });
+  const [confirming, setConfirming] = useState(false);
+
+  const deleteCollection = () => remove.mutate(undefined, { onSuccess: () => navigate('/', { replace: true }) });
+  const closeConfirm = () => {
+    setConfirming(false);
+    remove.reset();
   };
 
   return (
     <>
-      <Button icon={<Pencil size={16} />} onClick={onEdit}>
+      <Button variant="quiet" icon={<Pencil size={16} />} onClick={onEdit}>
         Edit
       </Button>
-      <Button variant="danger" icon={<Trash2 size={16} />} onClick={confirmDelete} disabled={remove.isPending}>
+      <Button variant="quiet" icon={<Trash2 size={16} />} onClick={() => setConfirming(true)}>
         Delete
       </Button>
+      {confirming && (
+        <ConfirmDialog
+          title={`Delete “${collection.name}”?`}
+          message="The books stay on your shelf."
+          confirmLabel="Delete collection"
+          pendingLabel="Deleting…"
+          pending={remove.isPending}
+          error={remove.error && `Couldn’t delete this collection. ${remove.error.message}`}
+          onConfirm={deleteCollection}
+          onClose={closeConfirm}
+        />
+      )}
     </>
   );
 }

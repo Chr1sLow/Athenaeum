@@ -277,21 +277,22 @@ describe('inside a collection', () => {
 
   it('deletes it after you confirm, and returns to the shelf', async () => {
     const api = collectionApi();
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
     const { router } = renderApp('/collections/c1');
     await screen.findByRole('heading', { level: 1, name: 'Favorites' });
     await userEvent.click(screen.getByRole('button', { name: 'Delete' }));
-    expect(confirm).toHaveBeenCalledWith(expect.stringContaining('The books stay on your shelf'));
+    const dialog = screen.getByRole('dialog', { name: 'Delete “Favorites”?' });
+    expect(dialog).toHaveTextContent('The books stay on your shelf.');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Delete collection' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/'));
     expect(callsTo(api, 'DELETE /collections/c1')).toHaveLength(1);
   });
 
   it('keeps it when you cancel the delete', async () => {
     const api = collectionApi();
-    vi.spyOn(window, 'confirm').mockReturnValue(false);
     renderApp('/collections/c1');
     await screen.findByRole('heading', { level: 1, name: 'Favorites' });
     await userEvent.click(screen.getByRole('button', { name: 'Delete' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(callsTo(api, 'DELETE /collections/c1')).toHaveLength(0);
     expect(screen.getByRole('heading', { level: 1, name: 'Favorites' })).toBeInTheDocument();
   });
@@ -299,7 +300,7 @@ describe('inside a collection', () => {
   it('says so when the collection does not exist', async () => {
     mockSignedIn({ 'GET /collections/nope': { status: 404, body: { error: 'Collection not found' } } });
     renderApp('/collections/nope');
-    expect(await screen.findByText("This collection doesn't exist.")).toBeInTheDocument();
+    expect(await screen.findByText("This collection doesn’t exist.")).toBeInTheDocument();
   });
 });
 

@@ -9,9 +9,12 @@ export function AppLayout() {
   const isSearchHidden = location.pathname.startsWith('/admin');
   return (
     <UploadProvider>
+      <a href="#content" className="skip-link">
+        Skip to content
+      </a>
       <Header search={!isSearchHidden} />
       <StatusBanner />
-      <main className="wrapper" style={{ paddingBottom: 64 }}>
+      <main id="content" tabIndex={-1} className="wrapper" style={{ paddingBottom: 64 }}>
         <Outlet />
       </main>
     </UploadProvider>
