@@ -1,9 +1,9 @@
 import type { CollectionBook } from '@athenaeum/shared';
 import { type KeyboardEvent, type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { moveItem } from '../../../lib/shelfOrder.ts';
 import { nextTabIndex } from '../../../lib/tabKeys.ts';
-import { moveItem } from '../collectionSort.ts';
+import { stepAside, useShelfDrag } from '../../../lib/useShelfDrag.ts';
 import { ShelfBook } from '../ShelfBook/ShelfBook.tsx';
-import { stepAside, useShelfDrag } from '../useShelfDrag.ts';
 import styles from './CollectionShelf.module.scss';
 
 export interface CollectionShelfProps {
@@ -38,7 +38,7 @@ export function CollectionShelf({ label, books, selectedId, onSelect, onReorder,
     setAnnouncement(`${title} is now ${next.indexOf(movedId) + 1} of ${next.length}.`);
     onReorder(next);
   };
-  const { drag, onPointerDown, onContextMenu, wasDropped } = useShelfDrag(ids, shelfRef, reorder);
+  const { drag, onPointerDown, wasDropped, shelfHandlers } = useShelfDrag({ ids, shelfRef, onReorder: reorder });
 
   // A book opened from the address may stand past the edge of the screen.
   useEffect(() => {
@@ -79,7 +79,7 @@ export function CollectionShelf({ label, books, selectedId, onSelect, onReorder,
           aria-describedby={hintId}
           className={styles.books}
           onKeyDown={onKeyDown}
-          onContextMenu={onContextMenu}
+          {...shelfHandlers}
         >
           {books.map((book, i) => (
             <ShelfBook
@@ -88,7 +88,7 @@ export function CollectionShelf({ label, books, selectedId, onSelect, onReorder,
               book={book}
               selected={book.id === selectedId}
               lifted={drag?.from === i && !drag.settling}
-              aside={stepAside(i, drag)}
+              shift={stepAside(i, drag)}
               dragging={drag !== null}
               aria-controls={book.id === selectedId ? panelId : undefined}
               tabIndex={book.id === selectedId ? 0 : -1}

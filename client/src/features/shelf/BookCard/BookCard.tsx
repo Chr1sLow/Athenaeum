@@ -10,7 +10,10 @@ export interface BookCardProps {
   book: BookSummary;
 }
 
-/** A book on the shelf: cover (with a pin mark when pinned, and a progress line), title, then author and how far you've read. */
+/**
+ * A book standing on the shelf: its cover (with a pin mark when pinned, and a progress line), and under
+ * the board its title, author and how far you've read.
+ */
 export function BookCard({ book }: BookCardProps) {
   const percent = book.percent > 0 ? `${Math.max(1, Math.round(book.percent))}%` : null;
 
@@ -29,7 +32,7 @@ export function BookCard({ book }: BookCardProps) {
         <h3 className={styles.title}>{book.title}</h3>
       </Link>
       {/* Beside the link, not inside it: a button inside a link is invalid and would also navigate. */}
-      <div className={styles.menu}>
+      <div className={styles.menu} onPointerDown={(e) => e.stopPropagation()}>
         <BookCardMenu book={book} />
       </div>
       {(book.author || percent) && (

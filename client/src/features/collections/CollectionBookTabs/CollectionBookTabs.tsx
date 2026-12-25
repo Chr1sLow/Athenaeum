@@ -4,9 +4,11 @@ import { useSearchParams } from 'react-router';
 import { useReorderCollection } from '../../../api/collections.ts';
 import { FormError } from '../../../components/FormError/FormError.tsx';
 import { SegmentedControl } from '../../../components/SegmentedControl/SegmentedControl.tsx';
+import { arrange } from '../../../lib/shelfOrder.ts';
+import { useUnsavedOrder } from '../../../lib/useUnsavedOrder.ts';
 import { CollectionBookPanel } from '../CollectionBookPanel/CollectionBookPanel.tsx';
 import { CollectionShelf } from '../CollectionShelf/CollectionShelf.tsx';
-import { arrangeBooks, COLLECTION_SORT_OPTIONS, type CollectionSort, sortCollectionBooks } from '../collectionSort.ts';
+import { COLLECTION_SORT_OPTIONS, type CollectionSort, sortCollectionBooks } from '../collectionSort.ts';
 import styles from './CollectionBookTabs.module.scss';
 
 export interface CollectionBookTabsProps {
@@ -22,11 +24,10 @@ export interface CollectionBookTabsProps {
 export function CollectionBookTabs({ collection }: CollectionBookTabsProps) {
   const [params, setParams] = useSearchParams();
   const [sort, setSort] = useState<CollectionSort>('custom');
-  // The order you just made, shown until the server has it (or has refused it).
-  const [unsaved, setUnsaved] = useState<string[] | null>(null);
   const reorder = useReorderCollection(collection.id);
+  const { unsaved, saveOrder, discard } = useUnsavedOrder(reorder);
 
-  const books = unsaved ? arrangeBooks(collection.books, unsaved) : sortCollectionBooks(collection.books, sort);
+  const books = unsaved ? arrange(collection.books, unsaved) : sortCollectionBooks(collection.books, sort);
   // Until you pick one, the open book is the one that came first when you arrived, so it stays open
   // while you rearrange the shelf.
   const [firstId] = useState(books[0]!.id);
@@ -35,14 +36,13 @@ export function CollectionBookTabs({ collection }: CollectionBookTabsProps) {
   const select = (bookId: string) => setParams({ book: bookId }, { replace: true });
 
   const changeSort = (next: CollectionSort) => {
-    setUnsaved(null);
+    discard();
     setSort(next);
   };
 
-  const saveOrder = (ids: string[]) => {
+  const moveBooks = (ids: string[]) => {
     setSort('custom');
-    setUnsaved(ids);
-    reorder.mutate(ids, { onSettled: () => setUnsaved((current) => (current === ids ? null : current)) });
+    saveOrder(ids);
   };
 
   return (
@@ -64,7 +64,7 @@ export function CollectionBookTabs({ collection }: CollectionBookTabsProps) {
         books={books}
         selectedId={selected.id}
         onSelect={select}
-        onReorder={saveOrder}
+        onReorder={moveBooks}
       >
         <CollectionBookPanel bookId={selected.id} />
       </CollectionShelf>

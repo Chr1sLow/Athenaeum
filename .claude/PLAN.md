@@ -25,7 +25,7 @@ Everything is stored in a **PostgreSQL database running on your own computer** (
    - **Forgot password:** there's no email server, so the app can't send reset emails. Instead, run `npm run user:reset-password -- you@example.com` on the computer running the app. It prints a temporary password.
    - Set `ALLOW_SIGNUP=false` in `.env` after you've made your accounts, to stop anyone else from signing up.
 2. **Upload**
-   - "Add book" button in the header, plus drag-and-drop anywhere on the shelf. Several files at once is fine.
+   - "Add book" button on the shelf. Several files at once is fine. (Dropping files on the shelf was removed 2026-12-24: dragging there rearranges it.)
    - The file goes to the local server, which parses it and saves the result to Postgres under your account in one step. If anything fails, nothing half-imported is left behind.
    - **EPUB**: read the spine and table of contents, so chapters and titles come straight from the book. Pull out the title, author, description, cover image, and illustrations. With no declared cover, the first real picture in reading order (not a small ornament) becomes the cover.
    - **PDF**: extract text with pdf.js and rebuild real paragraphs from the line fragments (join wrapped lines, fix hyphenation, drop page numbers and repeated headers/footers). The cover is the first picture in the book (the art itself, so it fills the card); a PDF with no pictures gets a render of page 1.
@@ -173,6 +173,7 @@ Each step ends with something you can run and look at.
 
    Still to do: edit title/author and delete book. The API for delete already exists.
 7b. ✅ **Collections** (done 2026-11-22, built test-first). A "Your Collections" row sits above "Your Shelf", showing each collection as a cover mosaic with its name and book count. **New collection** opens a dialog to name it and tick books (with a filter). Inside a collection: one tab per book, drawn as covers on a shelf (redesigned 2026-12-24) that you drag into your own order, or view by Date added or A–Z. The selected tab shows that book's full page (cover, Continue, details, chapter list), and the chosen tab is kept in the address (`?book=`). Edit (rename and change books) and Delete (the books stay) are in the header. A book can be in several collections; deleting a book removes it from them.
+7c. ✅ **Rearranging the shelf** (done 2026-12-24, built test-first). Books and collections stand on shelf boards and are dragged into your own order (`PUT /api/books/order`, `PUT /api/collections/order`). Books can also be shown by Recent or A–Z (`?sort=`).
 8. **Shelf + account polish**: Continue Reading row, search, sort, progress badges, generated covers, account page, mobile layout, `db:backup` script.
 9. **Verify**: run the whole stack with sample public-domain books (from Project Gutenberg, in each format). Create two accounts and confirm they can't see each other's books. Click through every feature in a browser at desktop and phone widths, restart the containers to confirm the data survives, then run the tests and build.
 

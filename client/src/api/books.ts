@@ -67,6 +67,16 @@ export function usePinBook(id: string) {
   });
 }
 
+/** Saves the order of the whole shelf, one save at a time. Stays pending until the books have been fetched again. */
+export function useReorderBooks() {
+  const qc = useQueryClient();
+  return useMutation({
+    scope: { id: 'shelf-order' },
+    mutationFn: (bookIds: string[]) => api<void>('/books/order', { method: 'PUT', json: { bookIds } }),
+    onSettled: () => qc.invalidateQueries({ queryKey: BOOKS_KEY }),
+  });
+}
+
 /** Deletes a book and everything stored with it (chapters, progress, its place in collections). */
 export function useDeleteBook(id: string) {
   const qc = useQueryClient();
@@ -76,7 +86,7 @@ export function useDeleteBook(id: string) {
       qc.setQueryData<BookSummary[]>(BOOKS_KEY, (old) => old?.filter((b) => b.id !== id));
       qc.removeQueries({ queryKey: bookKey(id) });
       qc.removeQueries({ queryKey: ['chapter', id] });
-      // Collection counts and cover mosaics may have included it.
+      // Collection counts and covers may have included it.
       return Promise.all([
         qc.invalidateQueries({ queryKey: COLLECTIONS_KEY }),
         qc.invalidateQueries({ queryKey: ['collection'] }),

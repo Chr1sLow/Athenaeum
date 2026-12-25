@@ -1,5 +1,5 @@
 import type { BookSummary } from '@athenaeum/shared';
-import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { summary } from '../../test/books.ts';
@@ -107,16 +107,15 @@ describe('uploading books', () => {
     expect(await screen.findByText(/Only EPUB and PDF files/)).toBeInTheDocument();
   });
 
-  it('accepts files dropped onto the shelf', async () => {
+  it('does not upload files dropped onto the shelf', async () => {
     shelfApi();
     renderApp('/');
     const empty = await screen.findByRole('heading', { name: 'Your shelf is empty' });
     const dataTransfer = { files: [epubFile()], types: ['Files'] };
     fireEvent.dragEnter(empty, { dataTransfer });
-    expect(screen.getByText('Drop to add to your shelf')).toBeInTheDocument();
     fireEvent.drop(empty, { dataTransfer });
-    await waitFor(() => expect(FakeXHR.instances.map((x) => x.file?.name)).toEqual(['lantern.epub']));
-    expect(screen.queryByText('Drop to add to your shelf')).not.toBeInTheDocument();
+    expect(FakeXHR.instances).toHaveLength(0);
+    expect(screen.queryByText(/drop/i)).not.toBeInTheDocument();
   });
 
   it('opens the same file picker from the empty shelf button', async () => {

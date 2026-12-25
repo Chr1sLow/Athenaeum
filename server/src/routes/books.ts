@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { requireUser } from '../auth/plugin.ts';
 import type { Db } from '../db/client.ts';
 import { bookFiles, bookImages, books, chapterReads, chapters, progress } from '../db/schema.ts';
+import { reorderShelf } from '../db/reorderShelf.ts';
 import { ImportError, MIME_TYPES, importBook } from '../importers/index.ts';
 import { saveContents } from '../importers/saveContents.ts';
 import type { ImportedBook } from '../importers/types.ts';
@@ -15,6 +16,7 @@ export interface BooksRoutesOptions {
 }
 
 const uuid = z.uuid();
+const bookIds = z.array(z.uuid()).max(10_000);
 const chapterIndex = z.coerce.number().int().min(0);
 
 /** Columns for a shelf entry. Never selects binary columns. */
@@ -118,8 +120,20 @@ export const booksRoutes: FastifyPluginAsync<BooksRoutesOptions> = async (app, o
       .from(books)
       .leftJoin(progress, eq(progress.bookId, books.id))
       .where(eq(books.userId, req.user!.id))
-      .orderBy(desc(sql`coalesce(${books.lastReadAt}, ${books.addedAt})`), desc(books.addedAt));
+      .orderBy(
+        sql`${books.shelfPosition} asc nulls first`,
+        desc(sql`coalesce(${books.lastReadAt}, ${books.addedAt})`),
+        desc(books.addedAt),
+      );
     return rows.map((r) => toSummary(r as SummaryRow));
+  });
+
+  app.put('/books/order', async (req, reply) => {
+    const body = z.object({ bookIds }).safeParse(req.body);
+    if (!body.success) return reply.code(400).send({ error: 'Invalid book list' });
+    const saved = await reorderShelf(app.db, books, req.user!.id, body.data.bookIds);
+    if (!saved) return reply.code(409).send({ error: 'The books on your shelf have changed since you opened it.' });
+    return reply.code(204).send();
   });
 
   app.post('/books', async (req, reply) => {

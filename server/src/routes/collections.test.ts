@@ -1,7 +1,7 @@
 import type { BookSummary, CollectionDetail, CollectionSummary } from '@athenaeum/shared';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { makeEpub } from '../test/fixtures/epub.ts';
-import { signUp, testApp, uploadAs, withSession } from '../test/helpers.ts';
+import { sameOrigin, signUp, testApp, uploadAs, withSession } from '../test/helpers.ts';
 
 describe('collections API', async () => {
   const { app } = await testApp();
@@ -213,6 +213,51 @@ describe('collections API', async () => {
       expect((await order(id, [emma.id, emma.id])).statusCode).toBe(409);
       expect((await order(id, ['nope'])).statusCode).toBe(400);
       expect(await titles(id)).toEqual(['Dune', 'Emma']);
+    });
+  });
+
+  describe('ordering the collections themselves', () => {
+    let arranger: string;
+    let ids: Record<'apple' | 'Mango' | 'Zebra', string>;
+    const names = async () => (await call('GET', '/api/collections', undefined, arranger)).json<CollectionSummary[]>().map((c) => c.name);
+    const order = (collectionIds: unknown[], t = arranger) => call('PUT', '/api/collections/order', { collectionIds }, t);
+    const add = async (name: string) => (await create(name, [], arranger)).json<CollectionSummary>().id;
+
+    beforeEach(async () => {
+      arranger = await signUp(app, 'arranger');
+      ids = { Zebra: await add('Zebra'), apple: await add('apple'), Mango: await add('Mango') };
+    });
+
+    it('keeps the order you put them in, instead of alphabetical', async () => {
+      expect(await names()).toEqual(['apple', 'Mango', 'Zebra']);
+      expect((await order([ids.Mango, ids.Zebra, ids.apple])).statusCode).toBe(204);
+      expect(await names()).toEqual(['Mango', 'Zebra', 'apple']);
+    });
+
+    it('puts a new collection in front', async () => {
+      await order([ids.Mango, ids.Zebra, ids.apple]);
+      await add('Nectarine');
+      expect(await names()).toEqual(['Nectarine', 'Mango', 'Zebra', 'apple']);
+    });
+
+    it('refuses an order that is not exactly your collections', async () => {
+      const theirs = (await create('Not Yours')).json<CollectionSummary>().id;
+      expect((await order([ids.Zebra, ids.Mango])).statusCode).toBe(409);
+      expect((await order([ids.Zebra, ids.Zebra, ids.apple])).statusCode).toBe(409);
+      expect((await order([ids.Zebra, ids.Mango, theirs])).statusCode).toBe(409);
+      expect((await order(['nope'])).statusCode).toBe(400);
+      expect(await names()).toEqual(['apple', 'Mango', 'Zebra']);
+    });
+
+    it("cannot arrange another user's collections", async () => {
+      const stranger = await signUp(app, 'stranger');
+      expect((await order([ids.Zebra, ids.Mango, ids.apple], stranger)).statusCode).toBe(409);
+      expect(await names()).toEqual(['apple', 'Mango', 'Zebra']);
+    });
+
+    it('requires a signed-in user', async () => {
+      const res = await app.inject({ method: 'PUT', url: '/api/collections/order', headers: sameOrigin, payload: { collectionIds: [] } });
+      expect(res.statusCode).toBe(401);
     });
   });
 

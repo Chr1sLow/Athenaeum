@@ -68,6 +68,9 @@ export const books = pgTable(
     addedAt: timestamp('added_at', { withTimezone: true }).notNull().defaultNow(),
     lastReadAt: timestamp('last_read_at', { withTimezone: true }),
     pinned: boolean('pinned').notNull().default(false),
+    // Place on the shelf, lowest first. Null until the reader arranges the shelf after adding the
+    // book: those books come first, most recently read or added at the front.
+    shelfPosition: integer('shelf_position'),
   },
   (t) => [index('books_user_last_read_idx').on(t.userId, t.lastReadAt)],
 );
@@ -146,6 +149,8 @@ export const collections = pgTable(
       .references(() => users.id, { onDelete: 'cascade' }),
     name: text('name').notNull(),
     createdAt: createdAt(),
+    // Place on the shelf's Collections tab, lowest first. Null until arranged: those come first, A to Z.
+    shelfPosition: integer('shelf_position'),
   },
   // One name per user, ignoring capitalization.
   (t) => [uniqueIndex('collections_user_name_uq').on(t.userId, sql`lower(${t.name})`)],

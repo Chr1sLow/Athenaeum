@@ -181,7 +181,7 @@ Ink is flat. There are no elevation shadows; depth is tonal, one fill step at a 
 
 ## Shapes
 
-Gently rounded rectangles (8px) for fields, buttons and banners; small inner controls such as the password reveal button use 6px; book covers use 12px. No pills and no decorative borders. The one round shape is a control drawn on top of a cover (the "…" menu button and the pinned mark): a dark translucent disc reads on any cover art, where a rounded square would look like part of the picture. The account avatar is also round.
+Gently rounded rectangles (8px) for fields, buttons and banners; small inner controls such as the password reveal button use 6px; book covers use 12px, or 6px on the top corners only when they stand on a shelf board. No pills and no decorative borders. The one round shape is a control drawn on top of a cover (the "…" menu button and the pinned mark): a dark translucent disc reads on any cover art, where a rounded square would look like part of the picture. The account avatar is also round.
 
 ## Components
 
@@ -213,8 +213,14 @@ A single banner at the top of the form: oxblood wash, coral 14px text, 8px radiu
 ### Tabs
 Where tabs are the page's title (the shelf's "Books · Collections"): 22px semibold words (19px at 560px and below), 28px apart, with no fill, rule or underline. The current tab is off-white and the others warm grey (hover lifts them to page text); a 14px regular warm grey count follows each label. The page's one action sits at the right end of the same row.
 
+### Bookshelf
+The shelf page's Books and Collections stand on boards, like a bookcase: as many full-width shelves as they need, each with the same board as the collection shelf (10px, a 3px lifted-ash top edge over warm ash), running edge to edge even under a single book. Covers are 140 by 210px, seven to a shelf on desktop, 116px wide at 720px and below, and three to a shelf on phones. Everything is at full brightness, because nothing is "open" here. On hover a cover steps forward (4% bigger, from its base). Dragging works as on the collection shelf, across shelves too; a dragged cover rises 10px and hides the titles it passes. The order choices ("My order", "Recent", "A–Z") are the plain segmented control above the books.
+
+### Collection on the shelf
+Its first four books standing together: the first in front at full size (128 by 192px), the others behind it to the right, 22px apart, each 5% shorter and darker than the one before. An empty collection is one blank warm ash cover with a small icon. Name and count hang under the board.
+
 ### Book card
-A 2:3 cover at 12px radius that lifts 2px on hover, then the title (15px off-white, two lines at most), then the author in page text with the percentage read right-aligned in warm grey tabular numerals. The cover carries no chips or labels: only a 3px progress line along its bottom edge once reading has started, a 24px pinned disc (overlay fill, off-white filled pin) in the top-left corner of pinned books, and the "…" menu disc top-right, shown on hover or focus (always on touch screens).
+A 2:3 cover, rounded 6px on top only because it stands on a board, then under the board the title (14px off-white, two lines at most), then the author in page text with the percentage read right-aligned in warm grey tabular numerals. The cover carries no chips or labels: only a 3px progress line along its bottom edge once reading has started, a 24px pinned disc (overlay fill, off-white filled pin) in the top-left corner of pinned books, and the "…" menu disc top-right, shown on hover or focus (always on touch screens).
 
 ### Book page
 Two columns, 220px and the rest, 48px apart, shared by everything on the page, so the title, the button and the chapter names all start on one line. The cover (12px radius, with the shelf's progress line) hangs in the left column. Beside it: the title (headline size, left-aligned), the author (18px page text), one 14px warm grey line of facts spaced 20px apart with no dots or rules ("5 of 26 chapters read", "56,815 words", "PDF"), the description cut to four lines with "Show more", then the chapter you're on above the off-white Continue button and a quiet download. That block stands on the cover's bottom edge. At 720px and below the cover shrinks to 112px beside the title and the rest runs full width.

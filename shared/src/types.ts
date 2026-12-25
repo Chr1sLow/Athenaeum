@@ -88,7 +88,7 @@ export interface CollectionSummary {
   bookCount: number;
   /** Every book in the collection, in its shelf's order, so the search can find a collection by its books. */
   bookIds: string[];
-  /** The first four books on the collection's shelf, for the cover mosaic. */
+  /** The first four books on the collection's shelf, shown on its shelf card. */
   previewBooks: { id: string; title: string; hasCover: boolean }[];
   createdAt: string;
 }

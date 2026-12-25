@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { requireUser } from '../auth/plugin.ts';
 import type { Db } from '../db/client.ts';
 import { books, collectionBooks, collections, progress } from '../db/schema.ts';
+import { reorderShelf } from '../db/reorderShelf.ts';
 import { type SummaryRow, summaryColumns, toSummary } from './books.ts';
 
 const uuid = z.uuid();
@@ -12,6 +13,7 @@ const name = z.string().trim().min(1, { error: 'Give the collection a name' }).m
   error: `Collection names can be up to ${COLLECTION_NAME_MAX} characters`,
 });
 const bookIds = z.array(z.uuid()).max(10_000);
+const collectionIds = z.array(z.uuid()).max(10_000);
 
 const PREVIEW_COUNT = 4;
 
@@ -47,10 +49,14 @@ async function ownedBookIds(db: Db, userId: string, ids: string[]): Promise<stri
   return found.length === unique.length ? unique : null;
 }
 
-/** Shelf cards for the given collections (all of the user's when `ids` is omitted), sorted by name. */
+/** Shelf cards for the given collections (all of the user's when `ids` is omitted), as you arranged them; ones you haven't come first, by name. */
 async function summaries(db: Db, userId: string, ids?: string[]): Promise<CollectionSummary[]> {
   const where = ids ? and(eq(collections.userId, userId), inArray(collections.id, ids)) : eq(collections.userId, userId);
-  const rows = await db.select().from(collections).where(where).orderBy(sql`lower(${collections.name})`);
+  const rows = await db
+    .select()
+    .from(collections)
+    .where(where)
+    .orderBy(sql`${collections.shelfPosition} asc nulls first`, sql`lower(${collections.name})`);
   if (!rows.length) return [];
   const collectionIds = rows.map((r) => r.id);
 
@@ -154,6 +160,14 @@ export const collectionsRoutes: FastifyPluginAsync = async (app) => {
   app.addHook('preHandler', requireUser);
 
   app.get('/collections', async (req) => summaries(app.db, req.user!.id));
+
+  app.put('/collections/order', async (req, reply) => {
+    const body = z.object({ collectionIds }).safeParse(req.body);
+    if (!body.success) return reply.code(400).send({ error: 'Invalid collection list' });
+    const saved = await reorderShelf(app.db, collections, req.user!.id, body.data.collectionIds);
+    if (!saved) return reply.code(409).send({ error: 'Your collections have changed since you opened this page.' });
+    return reply.code(204).send();
+  });
 
   app.post('/collections', async (req, reply) => {
     const body = z.object({ name, bookIds: bookIds.default([]) }).safeParse(req.body);

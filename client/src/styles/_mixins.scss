@@ -33,6 +33,14 @@ $breakpoints: (
   white-space: nowrap;
 }
 
+// The board books stand on (as a pseudo-element): a lit top edge over a darker front. Needs --shelf-board.
+@mixin shelf-board {
+  content: '';
+  position: absolute;
+  height: var(--shelf-board);
+  background: linear-gradient(var(--surface-hover) 3px, var(--surface) 3px);
+}
+
 // Small caps labels above fields, like the ones in the admin dashboard.
 @mixin eyebrow {
   color: var(--text-muted);

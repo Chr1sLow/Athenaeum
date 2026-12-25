@@ -1,6 +1,6 @@
 import type { BookDetail, BookSummary, Chapter, Progress } from '@athenaeum/shared';
 import { eq } from 'drizzle-orm';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { books, chapters } from '../db/schema.ts';
 import { PNG_1PX, makeEpub } from '../test/fixtures/epub.ts';
 import { makePdf } from '../test/fixtures/pdf.ts';
@@ -263,6 +263,66 @@ describe('books API', async () => {
     it.each([[{}], [{ pinned: 'yes' }]])('rejects an invalid body (%o) with 400', async (body) => {
       const book = await uploadEpub();
       expect((await put(`/api/books/${book.id}/pin`, body)).statusCode).toBe(400);
+    });
+  });
+
+  describe('PUT /api/books/order', () => {
+    let arranger: string;
+    let ids: string[];
+    const shelf = async () => (await get('/api/books', arranger)).json<BookSummary[]>().map((b) => b.id);
+    const order = (bookIds: unknown[], t = arranger) => put('/api/books/order', { bookIds }, t);
+
+    beforeEach(async () => {
+      arranger = await signUp(app, 'arranger');
+      const [a, b, c] = [await uploadEpub(arranger), await uploadEpub(arranger), await uploadEpub(arranger)];
+      ids = [a.id, b.id, c.id];
+    });
+
+    it('lists the most recently read or added first until you arrange the shelf', async () => {
+      const [a, b, c] = ids as [string, string, string];
+      expect(await shelf()).toEqual([c, b, a]);
+      await put(`/api/books/${a}/progress`, { chapterIndex: 0, blockIndex: 0, percent: 1 }, arranger);
+      expect(await shelf()).toEqual([a, c, b]);
+    });
+
+    it('keeps the order you put the books in, even after you read one', async () => {
+      const [a, b, c] = ids as [string, string, string];
+      expect((await order([b, a, c])).statusCode).toBe(204);
+      expect(await shelf()).toEqual([b, a, c]);
+      await put(`/api/books/${c}/progress`, { chapterIndex: 0, blockIndex: 0, percent: 1 }, arranger);
+      expect(await shelf()).toEqual([b, a, c]);
+    });
+
+    it('puts books added later in front, leaving the rest as you arranged them', async () => {
+      const [a, b, c] = ids as [string, string, string];
+      await order([b, a, c]);
+      const added = await uploadEpub(arranger);
+      expect(await shelf()).toEqual([added.id, b, a, c]);
+    });
+
+    it('refuses an order that is not exactly the books on the shelf', async () => {
+      const [a, b, c] = ids as [string, string, string];
+      const theirs = await uploadEpub(token);
+      await order([a, b, c]);
+      expect((await order([b, a])).statusCode).toBe(409);
+      expect((await order([b, b, a])).statusCode).toBe(409);
+      expect((await order([c, b, a, theirs.id])).statusCode).toBe(409);
+      expect((await order([c, b, theirs.id])).statusCode).toBe(409);
+      expect((await order(['nope'])).statusCode).toBe(400);
+      expect(await shelf()).toEqual([a, b, c]);
+    });
+
+    it("cannot arrange another user's shelf", async () => {
+      const [a, b, c] = ids as [string, string, string];
+      await order([b, a, c]);
+      const stranger = await signUp(app, 'stranger');
+      expect((await order([c, a, b], stranger)).statusCode).toBe(409);
+      expect(await shelf()).toEqual([b, a, c]);
+    });
+
+    it('requires a signed-in user', async () => {
+      const res = await app.inject({ method: 'PUT', url: '/api/books/order', headers: sameOrigin, payload: { bookIds: ids } });
+      expect(res.statusCode).toBe(401);
     });
   });
 

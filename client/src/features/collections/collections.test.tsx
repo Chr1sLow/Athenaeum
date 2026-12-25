@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { collectionDetail, collectionSummary, detail, summary } from '../../test/books.ts';
 import { callsTo, mockSignedIn, renderApp } from '../../test/render.tsx';
+import { mouse, standBooks, touch } from '../../test/standBooks.ts';
 
 const SHELF = [
   summary({ id: 'b1', title: 'Dune' }),
@@ -48,7 +49,8 @@ describe('collections on the shelf', () => {
     renderApp('/?tab=collections');
     const section = await screen.findByRole('tabpanel', { name: /^Collections/ });
     const card = await within(section).findByRole('link');
-    expect(within(card).getByRole('img', { name: 'Cover of Dune' })).toHaveAttribute('src', '/api/books/b1/cover');
+    expect(card.querySelector('img')).toHaveAttribute('src', '/api/books/b1/cover');
+    expect(card).toHaveAccessibleName('Favorites 2 books');
   });
 
   it('invites you to make one when you have none yet', async () => {
@@ -319,16 +321,7 @@ describe('rearranging a collection', () => {
     });
   }
 
-  /** jsdom does no layout: stand the books 100px apart, in the order they are in the page. */
-  function standBooks() {
-    vi.spyOn(HTMLElement.prototype, 'offsetLeft', 'get').mockImplementation(function (this: HTMLElement) {
-      return [...(this.parentElement?.children ?? [])].indexOf(this) * 100;
-    });
-  }
-
   const tab = (name: string) => screen.getByRole('tab', { name });
-  const mouse = { pointerId: 1, pointerType: 'mouse', button: 0, clientY: 0 };
-  const touch = { pointerId: 2, pointerType: 'touch', button: 0, clientY: 0 };
 
   async function open(api = shelfServer()) {
     standBooks();

@@ -16,7 +16,7 @@ A responsive web app, installable to a phone's home screen (web manifest, Apple 
 
 Jobs, in order of frequency:
 1. Pick up the current book and keep reading from the exact paragraph where they stopped, often on a different device than last time.
-2. Add new books (upload one or several files, drag and drop on desktop) and have them come out as clean, chaptered, reflowed text with their illustrations.
+2. Add new books (upload one or several files, from the "Add book" button) and have them come out as clean, chaptered, reflowed text with their illustrations.
 3. Organize the shelf: pin favorites, group books into collections, find a book by search.
 4. (Admin only) look after accounts and data through `/admin`.
 
@@ -43,9 +43,9 @@ A private, self-hosted library for books you already own. The files, extracted t
 Built:
 - Email and password accounts, 30-day sliding sessions, signups that can be closed with `ALLOW_SIGNUP=false`.
 - EPUB and PDF import: chapters from the spine/TOC or detected, title/author/description, covers (declared, first picture, or a page-1 render), PDF footnotes, `「」` paragraph handling, illustration galleries. Original files are kept for download.
-- Shelf with Books and Collections tabs (pinned books first and marked with a pin); generated covers for books without one; drag-and-drop upload with progress.
+- Shelf with Books and Collections tabs (pinned books first and marked with a pin); generated covers for books without one; uploads with progress; drag books and collections into your own order.
 - Book page: Continue button, details, a chapter list with read/unread filters and per-chapter read marks.
-- Collections (a cover mosaic, a tab per book).
+- Collections (their first covers standing together on the shelf, a tab per book).
 - Reader: centered serif column, chapter title with word count and minutes, chapter drawer, prev/next and ←/→ keys, position saved per paragraph, chapter gallery and image viewer, fullscreen.
 - Admin dashboard at `/admin`, hidden (404) from everyone but admins.
 

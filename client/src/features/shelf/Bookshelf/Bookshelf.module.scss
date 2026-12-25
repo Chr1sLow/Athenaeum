@@ -1,0 +1,129 @@
+@use '../../../styles/mixins' as *;
+
+// A bookcase: rows of cards standing on full-width boards. Cards take their sizes from these variables.
+.bookshelf {
+  --shelf-padding: 20px;
+  --shelf-board: 10px;
+  --shelf-item-width: var(--shelf-cover-width);
+  --shelf-cover-height: calc(var(--shelf-cover-width) * 1.5);
+
+  container-type: inline-size;
+  // Cuts the boards off at the edges (see .place).
+  overflow-x: clip;
+}
+
+.book {
+  --shelf-cover-width: 140px;
+  --shelf-gap: 28px;
+}
+
+// The front cover, with up to three more showing behind it.
+.collection {
+  --shelf-cover-width: 128px;
+  --shelf-peek: 22px;
+  --shelf-item-width: calc(var(--shelf-cover-width) + 3 * var(--shelf-peek));
+  --shelf-gap: 36px;
+}
+
+.places {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, var(--shelf-item-width));
+  gap: 36px var(--shelf-gap);
+  // Keeps the boards, at z-index -1, in front of the page.
+  isolation: isolate;
+  justify-content: space-between;
+  margin: 0;
+  // Room above the first shelf for a book that steps forward.
+  padding: 12px var(--shelf-padding) 0;
+  list-style: none;
+}
+
+// Never moves: the card inside it does. Each place draws its shelf's whole board, so a shelf with one
+// book on it still runs from edge to edge.
+.place {
+  position: relative;
+  min-width: 0;
+
+  &::before {
+    @include shelf-board;
+    top: var(--shelf-cover-height);
+    right: -100vw;
+    left: -100vw;
+    z-index: -1;
+  }
+}
+
+.movable {
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+// Only during a drag, so dropping a card into its new place doesn't animate a second time.
+.dragging {
+  transition: transform 180ms var(--ease);
+}
+
+.lifted {
+  // Cards use this for their cover.
+  --shelf-lift: translateY(-10px) scale(1.06);
+
+  position: relative;
+  z-index: 1;
+  cursor: grabbing;
+  transition: none;
+
+  // Covers the titles it passes over.
+  &::before {
+    content: '';
+    position: absolute;
+    top: calc(var(--shelf-cover-height) + var(--shelf-board));
+    right: -6px;
+    bottom: -6px;
+    left: -6px;
+    z-index: -1;
+    background: var(--bg);
+  }
+
+  a {
+    cursor: grabbing;
+  }
+
+  button {
+    visibility: hidden;
+  }
+}
+
+@include below(lg) {
+  .bookshelf {
+    --shelf-padding: 14px;
+  }
+
+  .book {
+    --shelf-cover-width: 116px;
+    --shelf-gap: 22px;
+  }
+}
+
+// Phones: three books or two collections to a shelf, filling its width.
+@include below(sm) {
+  .places {
+    row-gap: 28px;
+  }
+
+  .book {
+    --shelf-cover-width: calc((100cqi - 2 * var(--shelf-padding) - 2 * var(--shelf-gap)) / 3);
+    --shelf-gap: 14px;
+  }
+
+  .collection {
+    --shelf-cover-width: calc((100cqi - 2 * var(--shelf-padding) - var(--shelf-gap)) / 2 - 3 * var(--shelf-peek));
+    --shelf-peek: 16px;
+    --shelf-gap: 22px;
+  }
+}
+
+@include reduced-motion {
+  .dragging {
+    transition: none;
+  }
+}

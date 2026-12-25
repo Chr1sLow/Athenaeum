@@ -9,7 +9,7 @@ export function coverGradient(title: string): string {
 
 export interface GeneratedCoverProps {
   title: string;
-  /** `large`: cover card / book page. `small`: a tile in a collection mosaic. `tiny`: a thumbnail (first letter only). */
+  /** `large`: cover card / book page. `small`: a cover on a collection's shelf or card. `tiny`: a thumbnail (first letter only). */
   size?: 'large' | 'small' | 'tiny';
 }
 

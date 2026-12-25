@@ -87,4 +87,12 @@ describe('Menu', () => {
     await userEvent.click(item);
     expect(items[0]!.onSelect).not.toHaveBeenCalled();
   });
+
+  it('opens towards the right when it would run off the left of the screen', async () => {
+    const box = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(-35, 0, 160, 90));
+    const { trigger } = renderMenu();
+    await userEvent.click(trigger);
+    expect(screen.getByRole('menu')).toHaveAttribute('data-align', 'left');
+    box.mockRestore();
+  });
 });

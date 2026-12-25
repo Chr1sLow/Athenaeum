@@ -54,6 +54,16 @@ export function useReorderCollection(id: string) {
   });
 }
 
+/** Saves the order of the collections themselves, one save at a time. Stays pending until they have been fetched again. */
+export function useReorderCollections() {
+  const qc = useQueryClient();
+  return useMutation({
+    scope: { id: 'collections-order' },
+    mutationFn: (collectionIds: string[]) => api<void>('/collections/order', { method: 'PUT', json: { collectionIds } }),
+    onSettled: () => qc.invalidateQueries({ queryKey: COLLECTIONS_KEY }),
+  });
+}
+
 export function useDeleteCollection(id: string) {
   const qc = useQueryClient();
   return useMutation({

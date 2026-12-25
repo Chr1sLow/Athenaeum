@@ -1,0 +1,47 @@
+// Sizes come from Bookshelf's --shelf-* variables.
+.stand {
+  position: relative;
+  height: var(--shelf-cover-height);
+}
+
+// Each cover stands a little further back than the one before it: along, lower and darker.
+.cover {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  z-index: 4;
+  width: var(--shelf-cover-width);
+  height: 100%;
+  overflow: hidden;
+  border-radius: 6px 6px 0 0;
+  background: var(--surface);
+  // A sliver of dark between one book and the next. Sideways only, so it never cuts into the board.
+  box-shadow: 2px 0 0 var(--bg);
+
+  &:nth-child(2) {
+    left: var(--shelf-peek);
+    z-index: 3;
+    height: 95%;
+    filter: brightness(0.6);
+  }
+
+  &:nth-child(3) {
+    left: calc(2 * var(--shelf-peek));
+    z-index: 2;
+    height: 90%;
+    filter: brightness(0.48);
+  }
+
+  &:nth-child(4) {
+    left: calc(3 * var(--shelf-peek));
+    z-index: 1;
+    height: 85%;
+    filter: brightness(0.38);
+  }
+}
+
+.empty {
+  display: grid;
+  place-items: center;
+  color: var(--text-muted);
+}

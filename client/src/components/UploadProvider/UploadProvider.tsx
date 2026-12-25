@@ -18,8 +18,6 @@ export interface UploadItem {
 interface UploadContextValue {
   /** Opens the system file picker. */
   pickFiles(): void;
-  /** Starts uploading files (from the picker or a drop). */
-  addFiles(files: Iterable<File>): void;
 }
 
 const UploadContext = createContext<UploadContextValue | null>(null);
@@ -71,7 +69,7 @@ export function UploadProvider({ children }: { children: ReactNode }) {
     [qc, update],
   );
 
-  const value = useMemo<UploadContextValue>(() => ({ pickFiles: () => inputRef.current?.click(), addFiles }), [addFiles]);
+  const value = useMemo<UploadContextValue>(() => ({ pickFiles: () => inputRef.current?.click() }), []);
   const clearFinished = () => setItems((all) => all.filter((it) => it.status === 'uploading' || it.status === 'processing'));
 
   return (

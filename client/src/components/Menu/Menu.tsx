@@ -1,4 +1,4 @@
-import { type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react';
+import { type KeyboardEvent, type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import styles from './Menu.module.scss';
 
 export interface MenuItem {
@@ -29,7 +29,14 @@ export function Menu({ label, icon, items, look = 'plain' }: MenuProps) {
   const menuId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  // It lines up with the button's right edge, unless that would push it off the left of the screen.
+  useLayoutEffect(() => {
+    const menu = menuRef.current;
+    if (menu && menu.getBoundingClientRect().left < 0) menu.dataset.align = 'left';
+  }, [open]);
 
   // Focus the first usable item on open; close on a click outside.
   useEffect(() => {
@@ -95,7 +102,7 @@ export function Menu({ label, icon, items, look = 'plain' }: MenuProps) {
         </span>
       </button>
       {open && (
-        <div id={menuId} role="menu" aria-label={label} className={styles.menu} onKeyDown={onMenuKeyDown}>
+        <div ref={menuRef} id={menuId} role="menu" aria-label={label} className={styles.menu} onKeyDown={onMenuKeyDown}>
           {items.map((item, i) => (
             <button
               key={item.label}

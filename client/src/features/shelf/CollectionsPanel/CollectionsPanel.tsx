@@ -1,9 +1,12 @@
 import type { BookSummary } from '@athenaeum/shared';
-import { useCollections } from '../../../api/collections.ts';
-import { CardGrid } from '../../../components/CardGrid/CardGrid.tsx';
+import { useCollections, useReorderCollections } from '../../../api/collections.ts';
 import { EmptyState } from '../../../components/EmptyState/EmptyState.tsx';
+import { FormError } from '../../../components/FormError/FormError.tsx';
 import { PageSkeleton } from '../../../components/PageSkeleton/PageSkeleton.tsx';
 import { searchCollections } from '../../../lib/bookSearch.ts';
+import { arrange } from '../../../lib/shelfOrder.ts';
+import { useUnsavedOrder } from '../../../lib/useUnsavedOrder.ts';
+import { Bookshelf, type BookshelfItem } from '../Bookshelf/Bookshelf.tsx';
 import { CollectionCard } from '../CollectionCard/CollectionCard.tsx';
 
 export interface CollectionsPanelProps {
@@ -13,10 +16,13 @@ export interface CollectionsPanelProps {
   query: string;
 }
 
-/** The shelf's Collections tab: the collections as cover mosaics, or a line on why there are none to show. */
+/** The shelf's Collections tab: the collections standing on shelves in your own order, or a line on why there are none to show. */
 export function CollectionsPanel({ books, query }: CollectionsPanelProps) {
   const collections = useCollections();
-  const list = collections.data ?? [];
+  const reorder = useReorderCollections();
+  const { unsaved, saveOrder } = useUnsavedOrder(reorder);
+  const saved = collections.data ?? [];
+  const list = unsaved ? arrange(saved, unsaved) : saved;
   const found = searchCollections(list, books, query);
 
   if (collections.isPending) return <PageSkeleton label="Loading your collections" />;
@@ -34,11 +40,18 @@ export function CollectionsPanel({ books, query }: CollectionsPanelProps) {
     return <EmptyState message={`No collections match “${query.trim()}”, by name or by the books in them.`} />;
   }
 
+  // While a search hides some of them, there is no telling where among them one should go.
+  const canMove = found.length === list.length && list.length > 1;
+  const items: BookshelfItem[] = found.map((collection) => ({
+    id: collection.id,
+    name: collection.name,
+    card: <CollectionCard collection={collection} />,
+  }));
+
   return (
-    <CardGrid>
-      {found.map((collection) => (
-        <CollectionCard key={collection.id} collection={collection} />
-      ))}
-    </CardGrid>
+    <>
+      {reorder.isError && <FormError message={`Couldn’t save the new order. ${reorder.error.message}`} />}
+      <Bookshelf label="Your collections" size="collection" items={items} onReorder={canMove ? saveOrder : undefined} />
+    </>
   );
 }
