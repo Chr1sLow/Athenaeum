@@ -4,6 +4,12 @@
 .bookshelf {
   --shelf-padding: 20px;
   --shelf-board: 10px;
+  // A cover is as wide as one of these columns, on books and collections alike.
+  --shelf-columns: 6;
+  --shelf-column-gap: 20px;
+  --shelf-cover-width: calc(
+    (100cqi - 2 * var(--shelf-padding) - (var(--shelf-columns) - 1) * var(--shelf-column-gap)) / var(--shelf-columns)
+  );
   --shelf-cover-height: calc(var(--shelf-cover-width) * 1.5);
 
   container-type: inline-size;
@@ -11,18 +17,13 @@
   overflow-x: clip;
 }
 
-// Equal columns that fill the shelf, with the same gap between them at every width.
+// Equal columns that fill the shelf.
 .book {
-  --shelf-columns: 6;
-  --shelf-gap: 20px;
-  --shelf-cover-width: calc(
-    (100cqi - 2 * var(--shelf-padding) - (var(--shelf-columns) - 1) * var(--shelf-gap)) / var(--shelf-columns)
-  );
+  --shelf-gap: var(--shelf-column-gap);
 }
 
 // The front cover, and as much of the ones behind it as shows (--shelf-peek).
 .collection {
-  --shelf-cover-width: 128px;
   --shelf-peek: 22px;
   --shelf-gap: 36px;
 }
@@ -105,13 +106,13 @@
 
 // Small laptops and tablets.
 @media (max-width: 1080px) {
-  .book {
+  .bookshelf {
     --shelf-columns: 5;
   }
 }
 
 @media (max-width: 900px) {
-  .book {
+  .bookshelf {
     --shelf-columns: 4;
   }
 }
@@ -119,23 +120,20 @@
 @include below(lg) {
   .bookshelf {
     --shelf-padding: 14px;
-  }
-
-  .book {
     --shelf-columns: 3;
-    --shelf-gap: 18px;
+    --shelf-column-gap: 18px;
   }
 }
 
-// Phones: two books to a shelf, or two full collections.
+// Phones: two books to a shelf, or two full collections (whose covers are smaller here, so that both fit).
 @include below(sm) {
   .places {
     row-gap: 28px;
   }
 
-  .book {
+  .bookshelf {
     --shelf-columns: 2;
-    --shelf-gap: 14px;
+    --shelf-column-gap: 14px;
   }
 
   .collection {

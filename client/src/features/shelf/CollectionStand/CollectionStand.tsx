@@ -14,9 +14,9 @@ export function CollectionStand({ books }: CollectionStandProps) {
 
   return (
     <div className={styles.stand} style={behind} aria-hidden>
-      {books.map((book) => (
+      {books.map((book, i) => (
         <div key={book.id} className={styles.cover}>
-          <BookCover book={book} size="small" decorative />
+          <BookCover book={book} size={i === 0 ? 'large' : 'small'} decorative />
         </div>
       ))}
       {books.length === 0 && (
