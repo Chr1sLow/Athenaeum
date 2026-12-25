@@ -166,6 +166,56 @@ describe('collections API', async () => {
     });
   });
 
+  describe('ordering', () => {
+    const titles = async (id: string) =>
+      (await call('GET', `/api/collections/${id}`)).json<CollectionDetail>().books.map((b) => b.title);
+    const order = (id: string, bookIds: string[]) => call('PUT', `/api/collections/${id}/order`, { bookIds });
+
+    it('keeps the order you put the books in, on the collection and on its shelf card', async () => {
+      const id = (await create('Arranged', [dune.id, emma.id, ivanhoe.id])).json<CollectionSummary>().id;
+      expect((await order(id, [emma.id, ivanhoe.id, dune.id])).statusCode).toBe(204);
+      expect(await titles(id)).toEqual(['Emma', 'Ivanhoe', 'Dune']);
+      const card = (await call('GET', '/api/collections')).json<CollectionSummary[]>().find((c) => c.id === id)!;
+      expect(card.previewBooks.map((b) => b.title)).toEqual(['Emma', 'Ivanhoe', 'Dune']);
+      expect(card.bookIds).toEqual([emma.id, ivanhoe.id, dune.id]);
+    });
+
+    it('does not change when the books were added', async () => {
+      const id = (await create('Same Dates', [dune.id, emma.id])).json<CollectionSummary>().id;
+      const added = async () =>
+        Object.fromEntries(
+          (await call('GET', `/api/collections/${id}`)).json<CollectionDetail>().books.map((b) => [b.id, b.addedToCollectionAt]),
+        );
+      const before = await added();
+      await order(id, [dune.id, emma.id]);
+      expect(await added()).toEqual(before);
+    });
+
+    it('puts books added later in front, leaving the rest as you arranged them', async () => {
+      const id = (await create('Growing', [dune.id, emma.id])).json<CollectionSummary>().id;
+      await order(id, [emma.id, dune.id]);
+      await call('PUT', `/api/collections/${id}/books`, { bookIds: [dune.id, emma.id, ivanhoe.id] });
+      expect(await titles(id)).toEqual(['Ivanhoe', 'Emma', 'Dune']);
+    });
+
+    it('keeps the order when a book is taken out', async () => {
+      const id = (await create('Shrinking', [dune.id, emma.id, ivanhoe.id])).json<CollectionSummary>().id;
+      await order(id, [ivanhoe.id, dune.id, emma.id]);
+      await call('PUT', `/api/collections/${id}/books`, { bookIds: [emma.id, ivanhoe.id] });
+      expect(await titles(id)).toEqual(['Ivanhoe', 'Emma']);
+    });
+
+    it('refuses an order that is not exactly the books in the collection', async () => {
+      const id = (await create('Strict', [dune.id, emma.id])).json<CollectionSummary>().id;
+      await order(id, [dune.id, emma.id]);
+      expect((await order(id, [emma.id])).statusCode).toBe(409);
+      expect((await order(id, [emma.id, dune.id, ivanhoe.id])).statusCode).toBe(409);
+      expect((await order(id, [emma.id, emma.id])).statusCode).toBe(409);
+      expect((await order(id, ['nope'])).statusCode).toBe(400);
+      expect(await titles(id)).toEqual(['Dune', 'Emma']);
+    });
+  });
+
   describe('privacy', () => {
     let other: string;
     let mine: string;
@@ -183,6 +233,7 @@ describe('collections API', async () => {
       ['GET', ''],
       ['PATCH', ''],
       ['PUT', '/books'],
+      ['PUT', '/order'],
       ['DELETE', ''],
     ] as const)("returns 404 for %s on another user's collection%s", async (method, suffix) => {
       const res = await call(method, `/api/collections/${mine}${suffix}`, { name: 'Hijacked', bookIds: [] }, other);

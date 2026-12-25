@@ -37,6 +37,23 @@ export function useUpdateCollection(id: string) {
   });
 }
 
+/**
+ * Saves the order of a collection's books. Orders are sent one at a time, so the last one wins. The
+ * mutation stays pending until the collection has been fetched again.
+ */
+export function useReorderCollection(id: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    scope: { id: `collection-order-${id}` },
+    mutationFn: (bookIds: string[]) => api<void>(`/collections/${id}/order`, { method: 'PUT', json: { bookIds } }),
+    onSettled: () =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: COLLECTIONS_KEY }),
+        qc.invalidateQueries({ queryKey: collectionKey(id) }),
+      ]),
+  });
+}
+
 export function useDeleteCollection(id: string) {
   const qc = useQueryClient();
   return useMutation({

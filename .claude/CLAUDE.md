@@ -95,11 +95,12 @@ client/src/
     # Self-contained action buttons (each opens its own flow; quiet by default): UploadButton (optional `variant="primary"`, used on the empty shelf), CreateCollectionButton (+ its private CreateCollectionDialog/)
   features/                  # one folder per feature; every component in it has its own subfolder (shelf/BookCard/BookCard.tsx)
     auth/                    # AuthPage, AuthForm, PasswordField, AuthModeSwitch, ResetPasswordHint, RequireAuth, GuestOnly
-    shelf/                   # ShelfPage (Books · Collections tabs, `look="plain"`, tab in ?tab=; Books lists every book, pinned ones first),
+    shelf/                   # ShelfPage (Books · Collections tabs, tab in ?tab=; Books lists every book, pinned ones first),
                              # BookCard (pin mark top left when pinned; author and % read under the title), BookCardMenu ("…" on the cover → Pin/Unpin, Delete),
                              # CollectionsPanel (the Collections tab), CollectionCard, CollectionCoverMosaic, DropOverlay
     book/                    # BookPage
-    collections/             # CollectionPage, CollectionActions, CollectionBookTabs, CollectionBookPanel, EditCollectionDialog, BackToShelfLink
+    collections/             # CollectionPage, CollectionActions, CollectionBookTabs (sort + saving the order), CollectionShelf (the tabs, as covers on a shelf board) of ShelfBooks,
+                             # CollectionBookPanel, EditCollectionDialog, BackToShelfLink, useShelfDrag (drag to reorder), collectionSort.ts
     admin/                   # AdminPage (/admin, lazy-loaded): a Firestore-console layout, AdminBreadcrumbs over three Panes:
                              # TablesPane | RowsPane (RowFilters, RowList, Pager) | RowPane (FieldList, FieldValue, "Row actions" Menu).
                              # TableBrowser owns the rows query + actions; PaneLink is a list entry; EditRowDialog, RowField,
@@ -133,6 +134,7 @@ client/src/
 - The auth plugin runs on every request. It sets `req.user` / `req.sessionId` from the cookie, renews sessions with under 15 days left, and rejects any non-GET/HEAD/OPTIONS request whose `Origin` isn't `APP_ORIGIN` (`localhost` and `127.0.0.1` are treated as the same). Server tests must send `headers: sameOrigin` / `withSession(token)` from `server/src/test/helpers.ts`; use `uniqueEmail()` because the test DB is shared across files.
 - Client: `useMe()` (in `client/src/api/auth.ts`) is the source of truth for who's signed in. Pages that need an account go under `<RequireAuth>` in `router.tsx`. Any 401 from another API call clears `me`, which sends the user to `/login?next=...`. When clearing cached data on login/logout, never remove the `me` query (the header subscribes to it); overwrite it instead. Client tests fake the API with `mockApi` / `mockSignedIn` from `client/src/test/render.tsx`.
 - **Shelf search**: the header's `ShelfSearch` writes what you type to the shelf's address (`?q=`, kept across tabs), and `ShelfPage` filters both tabs in the browser with `lib/bookSearch.ts`. Books match on title or author; collections on their name or on any book in them (`CollectionSummary.bookIds`). Matching is "contains", ignoring capitals, accents and curly quotes. Typing on another page opens the shelf.
+- **Collection order**: `collection_books.position` (lowest first; gaps and negative numbers are fine) is the order you arranged the books in, saved with `PUT /api/collections/:id/order`, which must list exactly the books in the collection (409 otherwise). Books added later go in front. The collection page moves a book by dragging (on touch, after a short hold, so a swipe still scrolls) or with Shift + arrow keys; doing it while sorted by date or A–Z saves what you see as "My order".
 - **Admin dashboard (`/admin`)**: browse, search, sort, edit and delete rows of any table, and reset a user's password. Laid out like the Firestore console (tables | rows | the open row's `name: value` fields); on phones only the deepest pane in the URL shows and the breadcrumb leads back. The header's shelf search is hidden there (`AppLayout`). Admins are users with `users.is_admin = true` (set it in the dashboard or with SQL). `is_admin` is loaded into `req.user` on every request but is never sent to the client (not in `/auth/me`). Every `/api/admin/*` route uses `requireAdmin` (`server/src/auth/plugin.ts`), which answers anyone else, signed in or not, with Fastify's own "route not found" 404, and the page then shows the ordinary "Page not found". Nothing in the app links to `/admin`. New tables in `schema.ts` must be added to `TABLES` in `server/src/admin/registry.ts`; `users.password_hash` is never read or sent; primary keys, `bytea` and `jsonb` columns are read-only. An admin can't delete their own account or remove their own admin flag there.
 - Never log passwords, session tokens, or cookie headers. Login errors are generic ("Invalid email or password").
 - Reader settings are CSS variables on the reader root (`--r-font`, `--r-size`, `--r-line-height`, `--r-measure`, ...). Changing a setting means changing a variable, not re-rendering text.
@@ -150,7 +152,7 @@ client/src/
 
 The full design system is in `.claude/DESIGN.md`; this is the short version.
 
-- A UI redesign is under way ("Ink": plain, minimal, dark). Done so far: the shared color tokens, the log-in / sign-up pages, the shelf and the book page. The other pages keep their old layouts until they're redesigned.
+- A UI redesign is under way ("Ink": plain, minimal, dark). Done so far: the shared color tokens, the log-in / sign-up pages, the shelf, the book page and the collection page. The other pages keep their old layouts until they're redesigned.
 - UI font: Geist. Ink palette: page background `#151413` (warm near-black), body text `#C9C4BB`, headings `#ECE8E0` (off-white), fields/raised surfaces `#201F1D`, muted text `#8F8A82`. No accent hue: primary buttons are off-white with dark text. Fields are filled with no border, 8px radius.
 - Header 80px tall, content width 1200px, 20px gutter
 - Reader text: serif stack `"Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif`, 18px, line-height 1.6, 16px paragraph spacing, measure about 66ch, centered column, bold 20px chapter title with a "N words · M min" line under it

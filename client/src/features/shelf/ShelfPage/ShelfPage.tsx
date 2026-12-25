@@ -66,7 +66,6 @@ export function ShelfPage() {
 
       {list.length > 0 && (
         <Tabs
-          look="plain"
           label="Your shelf"
           items={tabs}
           selectedId={tab}

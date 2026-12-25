@@ -19,11 +19,10 @@
 }
 
 .large .title {
-  font-size: 34px;
-  font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  line-height: 1.15;
+  font-size: 36px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
 }
 
 .section {
@@ -49,5 +48,6 @@
 @include below(lg) {
   .large .title {
     font-size: 26px;
+    letter-spacing: -0.02em;
   }
 }

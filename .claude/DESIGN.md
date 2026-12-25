@@ -92,7 +92,7 @@ components:
 
 # Design System: Athenaeum
 
-<!-- Scope: "Ink" is the replacement for the earlier grey + purple look. It is fully built on /login and /signup, on the shelf (/), on the book page (/book/:id, and the same details inside a collection tab), and in the app-wide tokens, header, Button (primary, quiet), Tabs (plain) and TextField. The collection, reader and admin pages inherit Ink colours through the tokens but have not been redesigned yet; their layouts are not Ink decisions. -->
+<!-- Scope: "Ink" is the replacement for the earlier grey + purple look. It is fully built on /login and /signup, on the shelf (/), on the book page (/book/:id), on the collection page (/collections/:id), and in the app-wide tokens, header, Button (primary, quiet), Tabs and TextField. The reader and admin pages inherit Ink colours through the tokens but have not been redesigned yet; their layouts are not Ink decisions. -->
 
 ## Overview
 
@@ -210,8 +210,8 @@ A single banner at the top of the form: oxblood wash, coral 14px text, 8px radiu
 - **Header:** transparent bar on the ground; "Athenaeum" wordmark in off-white semibold, left.
 - **Signed-out links:** "Log in" and "Sign up" as plain 15px text, 28px apart; the current page is off-white, the other warm grey, hover goes to off-white.
 
-### Tabs (plain)
-Where tabs are the page's title (the shelf's "Books · Collections"): 22px semibold words (19px at 560px and below), 28px apart, with no fill, rule or underline. The current tab is off-white and the others warm grey (hover lifts them to page text); a 14px regular warm grey count follows each label. The page's one action sits at the right end of the same row. The boxed tab strip (filled ash strip over a hairline) remains for long lists of tabs, such as the books in a collection.
+### Tabs
+Where tabs are the page's title (the shelf's "Books · Collections"): 22px semibold words (19px at 560px and below), 28px apart, with no fill, rule or underline. The current tab is off-white and the others warm grey (hover lifts them to page text); a 14px regular warm grey count follows each label. The page's one action sits at the right end of the same row.
 
 ### Book card
 A 2:3 cover at 12px radius that lifts 2px on hover, then the title (15px off-white, two lines at most), then the author in page text with the percentage read right-aligned in warm grey tabular numerals. The cover carries no chips or labels: only a 3px progress line along its bottom edge once reading has started, a 24px pinned disc (overlay fill, off-white filled pin) in the top-left corner of pinned books, and the "…" menu disc top-right, shown on hover or focus (always on touch screens).
@@ -221,6 +221,9 @@ Two columns, 220px and the rest, 48px apart, shared by everything on the page, s
 
 ### Chapter list
 Plain rows with no fill, rule or number: name in page text, words and minutes in warm grey tabular numerals. Read chapters drop to warm grey with a tick; the current one has a warm ash fill. The box for marking a chapter read appears on hover or focus (always, at half strength, on touch screens). The heading, search, filter and sort order sit in the left column and stay in view while the list scrolls. The filter is the plain segmented control: just words, brightness marking the pressed one. On phones names wrap to two lines, because names in a series often differ only at the end.
+
+### Collection shelf
+A collection's books are its tabs, drawn as covers (96 by 144px, rounded on top only) standing on one full-width board: 10px tall, a 3px lifted-ash top edge over a warm ash front. The open book is at full brightness and 12% bigger, as if it stepped forward; the others sit back at 60%. Titles hang under the board in 13px warm grey, two lines at most, off-white for the open one. The shelf scrolls sideways and the board stays put. A dragged book lifts 10px off the board and follows the pointer exactly, while the others slide aside in 180ms. The order choices ("My order", "Date added", "A–Z") are a plain segmented control above it, left out when there is only one book. At 720px and below the covers are 76 by 114px.
 
 ### Mode Switch Line
 One centred 14px line under the form: a warm grey question followed by an off-white semibold link ("New here? Create an account"), underlined only on hover with a 4px offset.

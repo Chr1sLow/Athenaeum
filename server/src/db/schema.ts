@@ -161,6 +161,9 @@ export const collectionBooks = pgTable(
       .notNull()
       .references(() => books.id, { onDelete: 'cascade' }),
     addedAt: timestamp('added_at', { withTimezone: true }).notNull().defaultNow(),
+    // Place on the collection's shelf, lowest first. Only the order matters: there can be gaps, and
+    // books added later go in front with lower (even negative) numbers.
+    position: integer('position').notNull().default(0),
   },
   (t) => [primaryKey({ columns: [t.collectionId, t.bookId] }), index('collection_books_book_idx').on(t.bookId)],
 );

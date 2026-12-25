@@ -128,9 +128,10 @@ GET/PUT /api/settings                   your reader settings
 
 GET    /api/collections                 your collections (name, book count, up to 4 preview books), A–Z
 POST   /api/collections                 { name, bookIds } → new collection (409 if the name is taken)
-GET    /api/collections/:id             collection + its books, most recently added first
+GET    /api/collections/:id             collection + its books, in the order you arranged them
 PATCH  /api/collections/:id             { name } rename
-PUT    /api/collections/:id/books       { bookIds } replace membership (books that stay keep their added date)
+PUT    /api/collections/:id/books       { bookIds } replace membership (books that stay keep their place and added date; new ones go in front)
+PUT    /api/collections/:id/order       { bookIds } save the order (must be exactly the books in it, else 409)
 DELETE /api/collections/:id             delete the collection (books stay on the shelf)
 
 # Admin only. Anyone else (signed in or not) gets the same 404 as a route that doesn't exist.
@@ -171,7 +172,7 @@ Each step ends with something you can run and look at.
    - a chapter list with search, All / Read / Unread filters, a sort toggle, a read checkbox on each row, and the current chapter marked
 
    Still to do: edit title/author and delete book. The API for delete already exists.
-7b. ✅ **Collections** (done 2026-11-22, built test-first). A "Your Collections" row sits above "Your Shelf", showing each collection as a cover mosaic with its name and book count. **New collection** opens a dialog to name it and tick books (with a filter). Inside a collection: one tab per book (ordered by Date added, newest first, or A–Z). The selected tab shows that book's full page (cover, Continue, details, chapter list), and the chosen tab is kept in the address (`?book=`). Edit (rename and change books) and Delete (the books stay) are in the header. A book can be in several collections; deleting a book removes it from them.
+7b. ✅ **Collections** (done 2026-11-22, built test-first). A "Your Collections" row sits above "Your Shelf", showing each collection as a cover mosaic with its name and book count. **New collection** opens a dialog to name it and tick books (with a filter). Inside a collection: one tab per book, drawn as covers on a shelf (redesigned 2026-12-24) that you drag into your own order, or view by Date added or A–Z. The selected tab shows that book's full page (cover, Continue, details, chapter list), and the chosen tab is kept in the address (`?book=`). Edit (rename and change books) and Delete (the books stay) are in the header. A book can be in several collections; deleting a book removes it from them.
 8. **Shelf + account polish**: Continue Reading row, search, sort, progress badges, generated covers, account page, mobile layout, `db:backup` script.
 9. **Verify**: run the whole stack with sample public-domain books (from Project Gutenberg, in each format). Create two accounts and confirm they can't see each other's books. Click through every feature in a browser at desktop and phone widths, restart the containers to confirm the data survives, then run the tests and build.
 

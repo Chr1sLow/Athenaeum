@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { collectionDetail, collectionSummary, detail, summary } from '../../test/books.ts';
@@ -12,7 +12,7 @@ const SHELF = [
 ];
 
 /** The book tabs on a collection page, in the order shown. */
-const tabsShown = () => screen.getAllByRole('tab').map((t) => t.textContent);
+const tabsShown = () => screen.getAllByRole('tab').map((t) => t.querySelector('[data-title]')?.textContent);
 
 /** Full details for a book in the collection, each with its own chapters. */
 const bookDetail = (id: string, title: string) =>
@@ -152,15 +152,15 @@ describe('inside a collection', () => {
     expect(screen.getByText('3 books')).toBeInTheDocument();
   });
 
-  it('has a tab for each book, ordered by date added (newest first) by default', async () => {
+  it('stands the books on a shelf in the order you arranged them', async () => {
     collectionApi();
     renderApp('/collections/c1');
     await screen.findByRole('heading', { level: 1, name: 'Favorites' });
-    expect(screen.getByRole('button', { name: 'Date added' })).toHaveAttribute('aria-pressed', 'true');
-    expect(tabsShown()).toEqual(['Dune', 'Emma', 'anna karenina']);
+    expect(screen.getByRole('button', { name: 'My order' })).toHaveAttribute('aria-pressed', 'true');
+    expect(tabsShown()).toEqual(['Dune', 'anna karenina', 'Emma']);
   });
 
-  it('orders the tabs alphabetically, ignoring capitalization', async () => {
+  it('can also show them A–Z (ignoring capitalization) or newest first', async () => {
     collectionApi();
     renderApp('/collections/c1');
     await screen.findByRole('heading', { level: 1, name: 'Favorites' });
@@ -168,6 +168,16 @@ describe('inside a collection', () => {
     expect(tabsShown()).toEqual(['anna karenina', 'Dune', 'Emma']);
     await userEvent.click(screen.getByRole('button', { name: 'Date added' }));
     expect(tabsShown()).toEqual(['Dune', 'Emma', 'anna karenina']);
+    await userEvent.click(screen.getByRole('button', { name: 'My order' }));
+    expect(tabsShown()).toEqual(['Dune', 'anna karenina', 'Emma']);
+  });
+
+  it('keeps the same book open when the order changes', async () => {
+    collectionApi();
+    renderApp('/collections/c1');
+    await screen.findByRole('tabpanel', { name: 'Dune' });
+    await userEvent.click(screen.getByRole('button', { name: 'A–Z' }));
+    expect(screen.getByRole('tab', { name: 'Dune' })).toHaveAttribute('aria-selected', 'true');
   });
 
   it("opens on the first tab, showing that book's details and chapter list", async () => {
@@ -209,10 +219,10 @@ describe('inside a collection', () => {
     await screen.findByRole('tabpanel', { name: 'Dune' });
     screen.getByRole('tab', { name: 'Dune' }).focus();
     await userEvent.keyboard('{ArrowRight}');
-    expect(screen.getByRole('tab', { name: 'Emma' })).toHaveFocus();
-    expect(await screen.findByRole('tabpanel', { name: 'Emma' })).toBeInTheDocument();
-    await userEvent.keyboard('{ArrowLeft}{ArrowLeft}');
     expect(screen.getByRole('tab', { name: 'anna karenina' })).toHaveFocus();
+    expect(await screen.findByRole('tabpanel', { name: 'anna karenina' })).toBeInTheDocument();
+    await userEvent.keyboard('{ArrowLeft}{ArrowLeft}');
+    expect(screen.getByRole('tab', { name: 'Emma' })).toHaveFocus();
   });
 
   it('keeps the collection name as the only top-level heading', async () => {
@@ -288,5 +298,126 @@ describe('inside a collection', () => {
     mockSignedIn({ 'GET /collections/nope': { status: 404, body: { error: 'Collection not found' } } });
     renderApp('/collections/nope');
     expect(await screen.findByText("This collection doesn't exist.")).toBeInTheDocument();
+  });
+});
+
+describe('rearranging a collection', () => {
+  /** A server that remembers the order it is sent. `fail` makes it refuse instead. */
+  function shelfServer({ fail = false } = {}) {
+    let { books, ...rest } = collectionDetail();
+    return mockSignedIn({
+      'GET /collections/c1': () => ({ status: 200, body: { ...rest, books } }),
+      'GET /books/b1': { status: 200, body: bookDetail('b1', 'Dune') },
+      'GET /books/b2': { status: 200, body: bookDetail('b2', 'Emma') },
+      'GET /books/b4': { status: 200, body: bookDetail('b4', 'anna karenina') },
+      'PUT /collections/c1/order': ({ body }) => {
+        if (fail) return { status: 409, body: { error: 'The books in this collection have changed since you opened it.' } };
+        const { bookIds } = body as { bookIds: string[] };
+        books = bookIds.map((id) => books.find((b) => b.id === id)!);
+        return { status: 204 };
+      },
+    });
+  }
+
+  /** jsdom does no layout: stand the books 100px apart, in the order they are in the page. */
+  function standBooks() {
+    vi.spyOn(HTMLElement.prototype, 'offsetLeft', 'get').mockImplementation(function (this: HTMLElement) {
+      return [...(this.parentElement?.children ?? [])].indexOf(this) * 100;
+    });
+  }
+
+  const tab = (name: string) => screen.getByRole('tab', { name });
+  const mouse = { pointerId: 1, pointerType: 'mouse', button: 0, clientY: 0 };
+  const touch = { pointerId: 2, pointerType: 'touch', button: 0, clientY: 0 };
+
+  async function open(api = shelfServer()) {
+    standBooks();
+    renderApp('/collections/c1');
+    await screen.findByRole('tabpanel', { name: 'Dune' });
+    return api;
+  }
+
+  it('saves the new order when you drag a book along the shelf', async () => {
+    const api = await open();
+    fireEvent.pointerDown(tab('Emma'), { ...mouse, clientX: 250 });
+    fireEvent.pointerMove(window, { ...mouse, clientX: 150 });
+    fireEvent.pointerMove(window, { ...mouse, clientX: 40 });
+    fireEvent.pointerUp(window, { ...mouse, clientX: 40 });
+
+    await waitFor(() => expect(tabsShown()).toEqual(['Emma', 'Dune', 'anna karenina']));
+    await waitFor(() => expect(callsTo(api, 'PUT /collections/c1/order')).toEqual([{ bookIds: ['b2', 'b1', 'b4'] }]));
+    expect(screen.getByRole('status', { name: 'Shelf order' })).toHaveTextContent('Emma is now 1 of 3.');
+  });
+
+  it('does not open the book you dragged, or change the one that is open', async () => {
+    await open();
+    fireEvent.pointerDown(tab('Dune'), { ...mouse, clientX: 50 });
+    fireEvent.pointerMove(window, { ...mouse, clientX: 260 });
+    fireEvent.pointerUp(window, { ...mouse, clientX: 260 });
+    fireEvent.click(tab('Dune'));
+    await waitFor(() => expect(tabsShown()).toEqual(['anna karenina', 'Emma', 'Dune']));
+    expect(tab('Dune')).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('counts a press that barely moves as a click', async () => {
+    const api = await open();
+    fireEvent.pointerDown(tab('Emma'), { ...mouse, clientX: 250 });
+    fireEvent.pointerMove(window, { ...mouse, clientX: 247 });
+    fireEvent.pointerUp(window, { ...mouse, clientX: 247 });
+    fireEvent.click(tab('Emma'));
+    expect(await screen.findByRole('tabpanel', { name: 'Emma' })).toBeInTheDocument();
+    expect(callsTo(api, 'PUT /collections/c1/order')).toHaveLength(0);
+  });
+
+  it('puts the book back when you press Escape', async () => {
+    const api = await open();
+    fireEvent.pointerDown(tab('Emma'), { ...mouse, clientX: 250 });
+    fireEvent.pointerMove(window, { ...mouse, clientX: 40 });
+    fireEvent.keyDown(window, { key: 'Escape' });
+    fireEvent.pointerUp(window, { ...mouse, clientX: 40 });
+    expect(tabsShown()).toEqual(['Dune', 'anna karenina', 'Emma']);
+    expect(callsTo(api, 'PUT /collections/c1/order')).toHaveLength(0);
+  });
+
+  it('on a touch screen, scrolls with a swipe and drags after a hold', async () => {
+    const api = await open();
+    fireEvent.pointerDown(tab('Emma'), { ...touch, clientX: 250 });
+    fireEvent.pointerMove(window, { ...touch, clientX: 40 });
+    fireEvent.pointerUp(window, { ...touch, clientX: 40 });
+    expect(tabsShown()).toEqual(['Dune', 'anna karenina', 'Emma']);
+
+    fireEvent.pointerDown(tab('Emma'), { ...touch, clientX: 250 });
+    await act(() => new Promise((resolve) => setTimeout(resolve, 350)));
+    fireEvent.pointerMove(window, { ...touch, clientX: 40 });
+    fireEvent.pointerUp(window, { ...touch, clientX: 40 });
+    await waitFor(() => expect(callsTo(api, 'PUT /collections/c1/order')).toEqual([{ bookIds: ['b2', 'b1', 'b4'] }]));
+  });
+
+  it('moves the open book with Shift and the arrow keys, keeping focus on it', async () => {
+    const api = await open();
+    tab('Dune').focus();
+    await userEvent.keyboard('{Shift>}{ArrowRight}{/Shift}');
+    await waitFor(() => expect(tabsShown()).toEqual(['anna karenina', 'Dune', 'Emma']));
+    expect(tab('Dune')).toHaveFocus();
+    await waitFor(() => expect(callsTo(api, 'PUT /collections/c1/order')).toEqual([{ bookIds: ['b4', 'b1', 'b2'] }]));
+  });
+
+  it('starts your order from what you see when you drag in another order', async () => {
+    const api = await open();
+    await userEvent.click(screen.getByRole('button', { name: 'A–Z' }));
+    fireEvent.pointerDown(tab('Emma'), { ...mouse, clientX: 250 });
+    fireEvent.pointerMove(window, { ...mouse, clientX: 40 });
+    fireEvent.pointerUp(window, { ...mouse, clientX: 40 });
+    await waitFor(() => expect(tabsShown()).toEqual(['Emma', 'anna karenina', 'Dune']));
+    expect(screen.getByRole('button', { name: 'My order' })).toHaveAttribute('aria-pressed', 'true');
+    await waitFor(() => expect(callsTo(api, 'PUT /collections/c1/order')).toEqual([{ bookIds: ['b2', 'b4', 'b1'] }]));
+  });
+
+  it('puts the books back and says so when the order could not be saved', async () => {
+    await open(shelfServer({ fail: true }));
+    tab('Dune').focus();
+    await userEvent.keyboard('{Shift>}{ArrowRight}{/Shift}');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Couldn’t save the new order');
+    expect(tabsShown()).toEqual(['Dune', 'anna karenina', 'Emma']);
   });
 });

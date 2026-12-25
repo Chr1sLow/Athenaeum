@@ -1,0 +1,52 @@
+@use '../../../styles/mixins' as *;
+
+.shelf {
+  --shelf-cover-width: 96px;
+  --shelf-cover-height: 144px;
+  --shelf-gap: 24px;
+  --shelf-board: 10px;
+  // Room above the covers for the open book, which stands taller, and a lifted one.
+  --shelf-headroom: 28px;
+  // From one book to the next.
+  --shelf-step: calc(var(--shelf-cover-width) + var(--shelf-gap));
+
+  position: relative;
+
+  // The board the books stand on: a lit top edge over a darker front. It stays put while the books scroll.
+  &::before {
+    content: '';
+    position: absolute;
+    top: calc(var(--shelf-headroom) + var(--shelf-cover-height));
+    right: 0;
+    left: 0;
+    height: var(--shelf-board);
+    border-radius: 2px;
+    background: linear-gradient(var(--surface-hover) 3px, var(--surface) 3px);
+  }
+}
+
+.books {
+  position: relative;
+  display: flex;
+  gap: var(--shelf-gap);
+  padding: var(--shelf-headroom) 20px 12px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: 20px;
+  scrollbar-color: var(--surface-hover) transparent;
+  scrollbar-width: thin;
+}
+
+@include below(lg) {
+  .shelf {
+    --shelf-cover-width: 76px;
+    --shelf-cover-height: 114px;
+    --shelf-gap: 18px;
+    --shelf-headroom: 26px;
+  }
+
+  .books {
+    padding-inline: 14px;
+    scroll-padding-inline: 14px;
+  }
+}

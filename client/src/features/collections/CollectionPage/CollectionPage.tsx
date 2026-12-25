@@ -11,7 +11,6 @@ import { useDocumentTitle } from '../../../lib/useDocumentTitle.ts';
 import { BackToShelfLink } from '../BackToShelfLink/BackToShelfLink.tsx';
 import { CollectionActions } from '../CollectionActions/CollectionActions.tsx';
 import { CollectionBookTabs } from '../CollectionBookTabs/CollectionBookTabs.tsx';
-import { type CollectionSort, sortCollectionBooks } from '../collectionSort.ts';
 import { EditCollectionDialog } from '../EditCollectionDialog/EditCollectionDialog.tsx';
 import styles from './CollectionPage.module.scss';
 
@@ -19,7 +18,6 @@ import styles from './CollectionPage.module.scss';
 export function CollectionPage() {
   const { id = '' } = useParams();
   const collection = useCollection(id);
-  const [sort, setSort] = useState<CollectionSort>('added');
   const [editing, setEditing] = useState(false);
   useDocumentTitle(collection.data?.name);
 
@@ -51,7 +49,7 @@ export function CollectionPage() {
           }
         />
       ) : (
-        <CollectionBookTabs books={sortCollectionBooks(books, sort)} sort={sort} onSortChange={setSort} />
+        <CollectionBookTabs collection={collection.data} />
       )}
 
       {editing && <EditCollectionDialog collection={collection.data} onClose={() => setEditing(false)} />}

@@ -4,7 +4,7 @@ import styles from './PageHeading.module.scss';
 export interface PageHeadingProps {
   title: ReactNode;
   level?: 1 | 2;
-  /** `large`: a serif display title (a collection). `section`: a shelf section like "Your Shelf". */
+  /** `large`: a page's title (a collection's name). `section`: a shelf section like "Your Shelf". */
   size?: 'large' | 'section';
   /** A line under the title, e.g. "3 books". */
   subtitle?: ReactNode;

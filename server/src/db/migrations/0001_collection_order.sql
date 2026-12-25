@@ -1,0 +1,1 @@
+ALTER TABLE "collection_books" ADD COLUMN "position" integer DEFAULT 0 NOT NULL;

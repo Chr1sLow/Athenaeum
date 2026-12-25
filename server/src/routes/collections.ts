@@ -1,5 +1,5 @@
 import { COLLECTION_NAME_MAX, type CollectionBook, type CollectionDetail, type CollectionSummary } from '@athenaeum/shared';
-import { and, count, desc, eq, inArray, notInArray, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, inArray, notInArray, sql } from 'drizzle-orm';
 import type { FastifyPluginAsync, FastifyReply } from 'fastify';
 import { z } from 'zod';
 import { requireUser } from '../auth/plugin.ts';
@@ -14,6 +14,9 @@ const name = z.string().trim().min(1, { error: 'Give the collection a name' }).m
 const bookIds = z.array(z.uuid()).max(10_000);
 
 const PREVIEW_COUNT = 4;
+
+/** The order you arranged the books in. */
+const shelfOrder = [asc(collectionBooks.position), desc(collectionBooks.addedAt), desc(books.addedAt)];
 
 const notFound = (reply: FastifyReply) => reply.code(404).send({ error: 'Collection not found' });
 const duplicate = (reply: FastifyReply, n: string) =>
@@ -73,7 +76,7 @@ async function summaries(db: Db, userId: string, ids?: string[]): Promise<Collec
     .from(collectionBooks)
     .innerJoin(books, eq(books.id, collectionBooks.bookId))
     .where(inArray(collectionBooks.collectionId, collectionIds))
-    .orderBy(desc(collectionBooks.addedAt), desc(books.addedAt));
+    .orderBy(...shelfOrder);
   for (const { collectionId, ...book } of bookRows) {
     const ids = memberIds.get(collectionId) ?? [];
     ids.push(book.id);
@@ -93,6 +96,7 @@ async function summaries(db: Db, userId: string, ids?: string[]): Promise<Collec
   }));
 }
 
+/** Sets which books are in the collection. Books that stay keep their place and added date; new ones go in front. */
 async function replaceBooks(db: Db, collectionId: string, ids: string[]) {
   await db.transaction(async (tx) => {
     await tx
@@ -102,13 +106,47 @@ async function replaceBooks(db: Db, collectionId: string, ids: string[]) {
           ? and(eq(collectionBooks.collectionId, collectionId), notInArray(collectionBooks.bookId, ids))
           : eq(collectionBooks.collectionId, collectionId),
       );
-    if (ids.length) {
-      // Books already in the collection keep their original added date.
-      await tx
-        .insert(collectionBooks)
-        .values(ids.map((bookId) => ({ collectionId, bookId })))
-        .onConflictDoNothing();
-    }
+    if (!ids.length) return;
+
+    const kept = await tx
+      .select({ bookId: collectionBooks.bookId, position: collectionBooks.position })
+      .from(collectionBooks)
+      .where(eq(collectionBooks.collectionId, collectionId));
+    const keptIds = new Set(kept.map((k) => k.bookId));
+    const added = await tx
+      .select({ bookId: books.id })
+      .from(books)
+      .where(inArray(books.id, ids.filter((id) => !keptIds.has(id))))
+      .orderBy(desc(books.addedAt));
+    if (!added.length) return;
+
+    const front = Math.min(0, ...kept.map((k) => k.position)) - added.length;
+    await tx
+      .insert(collectionBooks)
+      .values(added.map(({ bookId }, i) => ({ collectionId, bookId, position: front + i })))
+      .onConflictDoNothing();
+  });
+}
+
+/** Puts the collection's books in this order. False (and no change) unless `ids` is exactly the books in it. */
+async function reorderBooks(db: Db, collectionId: string, ids: string[]): Promise<boolean> {
+  return db.transaction(async (tx) => {
+    const members = await tx
+      .select({ bookId: collectionBooks.bookId })
+      .from(collectionBooks)
+      .where(eq(collectionBooks.collectionId, collectionId))
+      .for('update');
+    const wanted = new Set(ids);
+    if (ids.length !== members.length || !members.every((m) => wanted.has(m.bookId))) return false;
+    if (!ids.length) return true;
+    await tx
+      .insert(collectionBooks)
+      .values(ids.map((bookId, position) => ({ collectionId, bookId, position })))
+      .onConflictDoUpdate({
+        target: [collectionBooks.collectionId, collectionBooks.bookId],
+        set: { position: sql`excluded.position` },
+      });
+    return true;
   });
 }
 
@@ -147,7 +185,7 @@ export const collectionsRoutes: FastifyPluginAsync = async (app) => {
       .innerJoin(books, eq(books.id, collectionBooks.bookId))
       .leftJoin(progress, eq(progress.bookId, books.id))
       .where(eq(collectionBooks.collectionId, collection.id))
-      .orderBy(desc(collectionBooks.addedAt), desc(books.addedAt));
+      .orderBy(...shelfOrder);
     const body: CollectionDetail = {
       id: collection.id,
       name: collection.name,
@@ -187,6 +225,16 @@ export const collectionsRoutes: FastifyPluginAsync = async (app) => {
     await replaceBooks(app.db, collection.id, ids);
     const [summary] = await summaries(app.db, req.user!.id, [collection.id]);
     return summary;
+  });
+
+  app.put<{ Params: { id: string } }>('/collections/:id/order', async (req, reply) => {
+    const collection = await findOwned(app.db, req.user!.id, req.params.id);
+    if (!collection) return notFound(reply);
+    const body = z.object({ bookIds }).safeParse(req.body);
+    if (!body.success) return reply.code(400).send({ error: 'Invalid book list' });
+    const saved = await reorderBooks(app.db, collection.id, body.data.bookIds);
+    if (!saved) return reply.code(409).send({ error: 'The books in this collection have changed since you opened it.' });
+    return reply.code(204).send();
   });
 
   app.delete<{ Params: { id: string } }>('/collections/:id', async (req, reply) => {

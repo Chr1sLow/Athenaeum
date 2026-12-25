@@ -66,16 +66,16 @@ export function collectionSummary(over: Partial<CollectionSummary> = {}): Collec
   };
 }
 
-/** A collection whose books arrive deliberately out of order, so sorting is the client's job. */
+/** A collection in an order of the reader's own: not by date added, and not A–Z. */
 export function collectionDetail(over: Partial<CollectionDetail> = {}): CollectionDetail {
   return {
     id: 'c1',
     name: 'Favorites',
     createdAt: '2026-11-20T10:00:00.000Z',
     books: [
-      { ...summary({ id: 'b2', title: 'Emma' }), addedToCollectionAt: '2026-11-21T09:00:00.000Z' },
-      { ...summary({ id: 'b4', title: 'anna karenina' }), addedToCollectionAt: '2026-11-20T09:00:00.000Z' },
       { ...summary({ id: 'b1', title: 'Dune' }), addedToCollectionAt: '2026-11-22T09:00:00.000Z' },
+      { ...summary({ id: 'b4', title: 'anna karenina' }), addedToCollectionAt: '2026-11-20T09:00:00.000Z' },
+      { ...summary({ id: 'b2', title: 'Emma' }), addedToCollectionAt: '2026-11-21T09:00:00.000Z' },
     ],
     ...over,
   };
