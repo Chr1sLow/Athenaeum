@@ -32,6 +32,7 @@ describe('app shell (signed in)', () => {
     mockSignedIn();
     renderApp('/nope');
     expect(await screen.findByRole('heading', { name: 'Page not found' })).toBeInTheDocument();
+    expect(document.title).toBe('Page not found · Athenaeum');
   });
 });
 

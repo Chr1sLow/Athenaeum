@@ -1,3 +1,5 @@
+@use '../../../styles/mixins' as *;
+
 .null {
   color: var(--text-muted);
   font-style: italic;
@@ -21,7 +23,7 @@
   color: var(--accent-hover);
   text-decoration: none;
 
-  &:hover {
+  @include hover {
     text-decoration: underline;
   }
 }

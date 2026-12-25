@@ -1,0 +1,84 @@
+@use '../../styles/mixins' as *;
+
+// A line of light along the edge over near-black marble, fading into the page below and at both ends.
+.board {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: var(--shelf-board);
+  overflow: hidden;
+  mask:
+    linear-gradient(90deg, transparent, black min(40px, 15%), black calc(100% - min(40px, 15%)), transparent),
+    linear-gradient(black 30%, transparent);
+  mask-composite: intersect;
+  pointer-events: none;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  &::before {
+    background: linear-gradient(var(--shelf-edge) 1px, var(--shelf-face) 1px);
+  }
+
+  &::after {
+    background: var(--veins);
+    opacity: 0.13;
+  }
+}
+
+// The window the light comes through (see useShelfLight): centred on the pointer, soft at its sides.
+.light {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -220px;
+  width: 440px;
+  overflow: hidden;
+  mask: radial-gradient(closest-side, black, rgb(0 0 0 / 0.55) 45%, transparent) center / 100% 500px;
+  opacity: 0;
+  // An afterglow: it leaves more slowly than it comes.
+  transition: opacity 450ms var(--ease);
+
+  [data-lit] > & {
+    transition:
+      opacity 180ms ease,
+      transform 160ms var(--ease);
+  }
+}
+
+.picture {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 220px;
+  width: var(--wrapper);
+  background:
+    linear-gradient(var(--shelf-edge-lit), var(--shelf-face-lit) 3px),
+    // Twice, for brighter veins than at rest.
+    var(--veins), var(--veins);
+
+  // The same as the window's, so the veins stay still while it moves.
+  [data-lit] & {
+    transition: transform 160ms var(--ease);
+  }
+}
+
+// The whole board brightens a little instead of following the pointer.
+@include reduced-motion {
+  .light {
+    left: 0;
+    width: 100%;
+    mask: none;
+    transform: none !important;
+  }
+
+  .picture {
+    left: 0;
+    transform: none !important;
+  }
+}

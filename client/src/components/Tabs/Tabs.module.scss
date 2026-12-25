@@ -44,8 +44,10 @@
   line-height: 1.3;
   transition: color 120ms var(--ease);
 
-  &:hover {
-    color: var(--text);
+  &:not([aria-selected='true']) {
+    @include hover {
+      color: var(--text);
+    }
   }
 
   &[aria-selected='true'] {

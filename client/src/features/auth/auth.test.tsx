@@ -31,6 +31,7 @@ describe('auth pages', () => {
     mockApi();
     renderApp('/login');
     await screen.findByRole('heading', { name: 'Log in' });
+    expect(document.title).toBe('Log in · Athenaeum');
     expect(screen.getByLabelText('Email')).toBeInTheDocument();
     expect(screen.getByLabelText('Password')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Log in' })).toBeInTheDocument();

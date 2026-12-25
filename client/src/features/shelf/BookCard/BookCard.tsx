@@ -2,7 +2,6 @@ import type { BookSummary } from '@athenaeum/shared';
 import { Pin } from 'lucide-react';
 import { Link } from 'react-router';
 import { BookCover } from '../../../components/BookCover/BookCover.tsx';
-import { ProgressBar } from '../../../components/ProgressBar/ProgressBar.tsx';
 import { BookCardMenu } from '../BookCardMenu/BookCardMenu.tsx';
 import styles from './BookCard.module.scss';
 
@@ -11,7 +10,7 @@ export interface BookCardProps {
 }
 
 /**
- * A book standing on the shelf: its cover (with a progress line), and under the board its title, author,
+ * A book standing on the shelf: its cover, and under the board its title, author,
  * a pin when it is pinned, and how far you've read.
  */
 export function BookCard({ book }: BookCardProps) {
@@ -22,7 +21,6 @@ export function BookCard({ book }: BookCardProps) {
       <Link to={`/book/${book.id}`} className={styles.link}>
         <div className={styles.cover}>
           <BookCover book={book} />
-          {book.percent > 0 && <ProgressBar value={book.percent} variant="overlay" />}
         </div>
         <h3 className={styles.title}>{book.title}</h3>
       </Link>

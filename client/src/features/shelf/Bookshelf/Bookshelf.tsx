@@ -1,6 +1,8 @@
 import { type KeyboardEvent, type MouseEvent, type ReactNode, useId, useLayoutEffect, useRef, useState } from 'react';
+import { ShelfBoard } from '../../../components/ShelfBoard/ShelfBoard.tsx';
 import { moveItem } from '../../../lib/shelfOrder.ts';
 import { stepAside, useShelfDrag } from '../../../lib/useShelfDrag.ts';
+import { useShelfRows } from '../useShelfRows.ts';
 import styles from './Bookshelf.module.scss';
 
 export interface BookshelfItem {
@@ -44,6 +46,7 @@ export function Bookshelf({ label, items, size = 'book', onReorder }: BookshelfP
   const [announcement, setAnnouncement] = useState('');
   const ids = items.map((item) => item.id);
   const order = ids.join();
+  const rows = useShelfRows(shelfRef, order);
 
   const reorder = (next: string[], movedId: string) => {
     const { name } = items.find((item) => item.id === movedId)!;
@@ -84,6 +87,9 @@ export function Bookshelf({ label, items, size = 'book', onReorder }: BookshelfP
 
   return (
     <div className={`${styles.bookshelf} ${styles[size]}`}>
+      {rows.map((top) => (
+        <ShelfBoard key={top} top={`calc(${top}px + var(--shelf-cover-height))`} />
+      ))}
       <ul ref={shelfRef} aria-label={label} aria-describedby={onReorder && hintId} className={styles.places} {...shelfHandlers}>
         {items.map((item, i) => {
           const lifted = drag?.from === i && !drag.settling;

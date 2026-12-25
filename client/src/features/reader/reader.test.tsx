@@ -51,7 +51,7 @@ describe('reader: chapter text', () => {
     renderApp('/read/b1/1');
     expect(await screen.findByRole('heading', { level: 1, name: 'The Arrival' })).toBeInTheDocument();
     expect(screen.getByText('944 words · 4 min')).toBeInTheDocument();
-    expect(screen.getByText('Opening line of chapter 1.')).toBeInTheDocument();
+    expect(within(screen.getByRole('main')).getByText('Opening line of chapter 1.')).toBeInTheDocument();
     expect(screen.getByText('She walked on.')).toBeInTheDocument();
   });
 

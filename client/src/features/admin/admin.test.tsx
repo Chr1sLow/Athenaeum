@@ -108,7 +108,8 @@ describe('who can open /admin', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Page not found' })).toBeInTheDocument();
     expect(screen.queryByRole('navigation', { name: 'Tables' })).not.toBeInTheDocument();
     // The browser tab mustn't hint at what the page is, either.
-    expect(document.title).toBe('Athenaeum');
+    // The same title as any unknown address, so it doesn't give the page away.
+    expect(document.title).toBe('Page not found · Athenaeum');
   });
 
   it('titles the tab "Database" for admins', async () => {

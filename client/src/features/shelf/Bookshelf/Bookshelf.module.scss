@@ -1,9 +1,8 @@
 @use '../../../styles/mixins' as *;
 
-// A bookcase: rows of cards standing on full-width boards. Cards take their sizes from these variables.
+// A bookcase: rows of cards standing on full-width boards, one ShelfBoard for each row. Cards take their sizes from these variables.
 .bookshelf {
   --shelf-padding: 20px;
-  --shelf-board: 10px;
   // A cover is as wide as one of these columns, on books and collections alike.
   --shelf-columns: 6;
   --shelf-column-gap: 20px;
@@ -12,8 +11,9 @@
   );
   --shelf-cover-height: calc(var(--shelf-cover-width) * 1.5);
 
+  position: relative;
   container-type: inline-size;
-  // Cuts the boards off at the edges (see .place).
+  // A lifted card may reach past the edge of the screen.
   overflow-x: clip;
 }
 
@@ -31,7 +31,7 @@
 .places {
   display: grid;
   gap: 36px var(--shelf-gap);
-  // Keeps the boards, at z-index -1, in front of the page.
+  // Above the boards, which come first in the page.
   isolation: isolate;
   margin: 0;
   // Room above the first shelf for a book that steps forward.
@@ -49,19 +49,10 @@
   }
 }
 
-// Never moves: the card inside it does. Each place draws its shelf's whole board, so a shelf with one
-// book on it still runs from edge to edge.
+// Never moves: the card inside it does.
 .place {
   position: relative;
   min-width: 0;
-
-  &::before {
-    @include shelf-board;
-    top: var(--shelf-cover-height);
-    right: -100vw;
-    left: -100vw;
-    z-index: -1;
-  }
 }
 
 .movable {

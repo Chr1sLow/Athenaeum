@@ -10,7 +10,7 @@
   transition: background 120ms var(--ease);
 
   &.isCurrent {
-    background: var(--surface);
+    background: var(--surface-hover);
   }
 }
 
@@ -107,6 +107,10 @@
 @media (hover: hover) {
   .row:hover {
     background: var(--surface);
+
+    &.isCurrent {
+      background: var(--surface-hover);
+    }
 
     .title {
       color: var(--text-strong);

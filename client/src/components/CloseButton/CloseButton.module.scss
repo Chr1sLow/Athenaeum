@@ -1,3 +1,5 @@
+@use '../../styles/mixins' as *;
+
 .close {
   display: grid;
   flex-shrink: 0;
@@ -8,8 +10,11 @@
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text-muted);
+  transition: transform 160ms var(--ease);
 
-  &:hover {
+  @include press;
+
+  @include hover {
     background: var(--surface);
     color: var(--text-strong);
   }

@@ -9,20 +9,10 @@
 }
 
 .shelf {
-  --shelf-board: 10px;
-
   position: relative;
   grid-area: cover;
   align-self: start;
   padding: 0 12px var(--shelf-board);
-
-  &::after {
-    @include shelf-board;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    border-radius: 2px;
-  }
 }
 
 .cover {

@@ -5,15 +5,21 @@
   padding-top: env(safe-area-inset-top);
 }
 
+// Equal space either side of the search, so it sits in the true middle.
 .inner {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 380px) minmax(0, 1fr);
   align-items: center;
-  gap: 16px;
+  gap: 24px;
   height: 100%;
 }
 
 .logo {
+  display: flex;
   flex-shrink: 0;
+  gap: 8px;
+  align-items: center;
+  justify-self: start;
   color: var(--text-strong);
   font-size: 18px;
   font-weight: 600;
@@ -21,22 +27,17 @@
   text-decoration: none;
 }
 
-// Sits by the account button. It shrinks first on narrow screens, so that button stays visible.
 .search {
-  flex: 0 1 280px;
   min-width: 0;
-  margin-left: auto;
 }
 
 .actions {
   display: flex;
   flex-shrink: 0;
+  grid-column: 3;
+  justify-self: end;
   align-items: center;
   gap: 28px;
-}
-
-.pushRight {
-  margin-left: auto;
 }
 
 // Log in / Sign up: grey, with the page you're on in full ink.
@@ -56,7 +57,9 @@
 }
 
 @include below(lg) {
+  // The search takes whatever the name and the account button leave.
   .inner {
+    grid-template-columns: auto minmax(0, 1fr) auto;
     gap: 12px;
   }
 
@@ -66,5 +69,16 @@
 
   .actions {
     gap: 20px;
+  }
+}
+
+// The narrowest phones: the column alone stands for the name, so the search has room for its words.
+@media (max-width: 360px) {
+  .name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
   }
 }

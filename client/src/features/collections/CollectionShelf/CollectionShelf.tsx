@@ -1,5 +1,6 @@
 import type { CollectionBook } from '@athenaeum/shared';
 import { type KeyboardEvent, type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { ShelfBoard } from '../../../components/ShelfBoard/ShelfBoard.tsx';
 import { moveItem } from '../../../lib/shelfOrder.ts';
 import { nextTabIndex } from '../../../lib/tabKeys.ts';
 import { stepAside, useShelfDrag } from '../../../lib/useShelfDrag.ts';
@@ -72,6 +73,7 @@ export function CollectionShelf({ label, books, selectedId, onSelect, onReorder,
   return (
     <>
       <div className={styles.shelf}>
+        <ShelfBoard top="calc(var(--shelf-headroom) + var(--shelf-cover-height))" />
         <div
           ref={shelfRef}
           role="tablist"

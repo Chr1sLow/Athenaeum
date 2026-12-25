@@ -15,20 +15,10 @@
 
 // As tall as a shelf of books, with the text where the books would be and the bare board under it.
 .shelf {
-  --shelf-board: 10px;
-
   position: relative;
   align-content: center;
   min-height: 300px;
   padding: 32px 20px 42px;
-
-  &::after {
-    @include shelf-board;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    border-radius: 2px;
-  }
 }
 
 .art {

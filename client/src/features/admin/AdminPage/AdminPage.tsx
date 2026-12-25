@@ -20,11 +20,12 @@ import styles from './AdminPage.module.scss';
 export function AdminPage() {
   const tables = useAdminTables();
   const [params, setParams] = useSearchParams();
-  // Only once the server has said you're an admin: the tab title mustn't give the page away.
-  useDocumentTitle(tables.data ? 'Database' : undefined);
+  const isRefused = tables.error instanceof HttpError && tables.error.status === 404;
+  // The tab title mustn't give the page away: to anyone else it is the one NotFoundPage has.
+  useDocumentTitle(tables.data ? 'Database' : isRefused ? 'Page not found' : undefined);
 
   if (tables.isPending) return <PageSkeleton label="Loading database" />;
-  if (tables.error instanceof HttpError && tables.error.status === 404) return <NotFoundPage />;
+  if (isRefused) return <NotFoundPage />;
   if (tables.isError) {
     return (
       <EmptyState

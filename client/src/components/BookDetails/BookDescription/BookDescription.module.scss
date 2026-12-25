@@ -1,3 +1,5 @@
+@use '../../../styles/mixins' as *;
+
 .text {
   max-width: 68ch;
   margin: 0;
@@ -25,7 +27,7 @@
   font-size: 14px;
   transition: color 120ms var(--ease);
 
-  &:hover {
+  @include hover {
     color: var(--text-strong);
   }
 }

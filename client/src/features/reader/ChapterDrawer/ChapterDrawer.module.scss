@@ -5,6 +5,7 @@
   inset: 0;
   z-index: 20;
   background: var(--backdrop);
+  animation: fade 200ms ease;
 }
 
 // Flush with the right edge, top to bottom. Uses the site's colors, not the reader theme's.
@@ -21,7 +22,7 @@
   background: var(--surface-sunken);
   color: var(--text);
   font-family: var(--font-ui);
-  animation: slide-in 180ms var(--ease);
+  animation: slide-in 280ms var(--ease-drawer);
 
   &:focus-visible {
     box-shadow: none;
@@ -30,8 +31,13 @@
 
 @keyframes slide-in {
   from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes fade {
+  from {
     opacity: 0;
-    transform: translateX(16px);
   }
 }
 
@@ -70,6 +76,6 @@
 
 @include reduced-motion {
   .drawer {
-    animation: none;
+    animation: fade 200ms ease;
   }
 }

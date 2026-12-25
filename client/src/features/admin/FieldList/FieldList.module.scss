@@ -1,3 +1,5 @@
+@use '../../../styles/mixins' as *;
+
 .list {
   margin: 0;
   padding: 4px 0;
@@ -11,7 +13,7 @@
   padding: 7px 20px 7px 28px;
   line-height: 1.5;
 
-  &:hover {
+  @include hover {
     background: var(--surface-sunken);
   }
 }

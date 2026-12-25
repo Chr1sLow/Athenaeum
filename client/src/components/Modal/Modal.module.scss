@@ -82,7 +82,6 @@
 }
 
 @include reduced-motion {
-  .backdrop,
   .dialog {
     animation: none;
   }

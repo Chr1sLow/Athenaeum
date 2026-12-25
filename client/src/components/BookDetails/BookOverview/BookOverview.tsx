@@ -1,9 +1,9 @@
 import type { BookDetail } from '@athenaeum/shared';
 import { BookCover } from '../../BookCover/BookCover.tsx';
-import { ProgressBar } from '../../ProgressBar/ProgressBar.tsx';
 import { BookActions } from '../BookActions/BookActions.tsx';
 import { BookDescription } from '../BookDescription/BookDescription.tsx';
 import { BookFacts } from '../BookFacts/BookFacts.tsx';
+import { ShelfBoard } from '../../ShelfBoard/ShelfBoard.tsx';
 import styles from './BookOverview.module.scss';
 
 export interface BookOverviewProps {
@@ -18,9 +18,9 @@ export function BookOverview({ book, headingLevel }: BookOverviewProps) {
   return (
     <header className={styles.overview}>
       <div className={styles.shelf}>
+        <ShelfBoard />
         <div className={styles.cover}>
           <BookCover book={book} decorative />
-          {book.percent > 0 && <ProgressBar value={book.percent} variant="overlay" />}
         </div>
       </div>
       <div className={styles.intro}>

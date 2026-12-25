@@ -1,3 +1,5 @@
+@use '../../styles/mixins' as *;
+
 .field {
   display: grid;
   gap: 8px;
@@ -28,7 +30,7 @@
     background 120ms var(--ease),
     box-shadow 120ms var(--ease);
 
-  &:hover {
+  @include hover {
     background: var(--surface-hover);
   }
 

@@ -40,8 +40,10 @@
     font-size: 14px;
     transition: color 120ms var(--ease);
 
-    &:hover {
-      color: var(--text);
+    &:not([aria-pressed='true']) {
+      @include hover {
+        color: var(--text);
+      }
     }
 
     &[aria-pressed='true'] {

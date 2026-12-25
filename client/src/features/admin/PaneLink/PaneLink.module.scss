@@ -10,7 +10,7 @@
   color: var(--text);
   text-decoration: none;
 
-  &:hover {
+  @include hover {
     background: var(--surface-sunken);
     color: var(--text-strong);
   }

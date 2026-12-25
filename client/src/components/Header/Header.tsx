@@ -1,6 +1,7 @@
 import { Link, NavLink } from 'react-router';
 import { useMe } from '../../api/auth.ts';
 import { AccountMenu } from '../AccountMenu/AccountMenu.tsx';
+import { ColumnMark } from '../ColumnMark/ColumnMark.tsx';
 import styles from './Header.module.scss';
 import { ShelfSearch } from './ShelfSearch/ShelfSearch.tsx';
 
@@ -18,7 +19,8 @@ export function Header({ search = true }: HeaderProps) {
     <header className={styles.header}>
       <div className={`wrapper ${styles.inner}`}>
         <Link to="/" className={styles.logo}>
-          Athenaeum
+          <ColumnMark height={24} />
+          <span className={styles.name}>Athenaeum</span>
         </Link>
 
         {user && (
@@ -28,14 +30,14 @@ export function Header({ search = true }: HeaderProps) {
                 <ShelfSearch />
               </div>
             )}
-            <nav className={`${styles.actions} ${!search ? styles.pushRight : ''}`} aria-label="Account">
+            <nav className={styles.actions} aria-label="Account">
               <AccountMenu user={user} />
             </nav>
           </>
         )}
 
         {!user && me.isSuccess && (
-          <nav className={`${styles.actions} ${styles.pushRight}`} aria-label="Account">
+          <nav className={styles.actions} aria-label="Account">
             <NavLink to="/login" className={styles.textLink}>
               Log in
             </NavLink>

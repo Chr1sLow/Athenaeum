@@ -15,7 +15,11 @@
   background: var(--surface);
   color: var(--text-strong);
   font-size: 15px;
-  transition: background 120ms var(--ease);
+  transition:
+    background 120ms var(--ease),
+    transform 160ms var(--ease);
+
+  @include press;
 
   &[aria-expanded='true'] {
     background: var(--surface-hover);
@@ -35,6 +39,8 @@
   min-width: 220px;
   max-width: calc(100vw - 2 * var(--gutter));
   padding: 6px;
+
+  @include drop-in;
 }
 
 .who {

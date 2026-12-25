@@ -35,6 +35,30 @@ $breakpoints: (
   }
 }
 
+// Gives a little under the finger or mouse. The control's own transition should name `transform 160ms`.
+@mixin press {
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+}
+
+// A menu drops 4px out of its button. It never moves sideways, because Menu measures where it lands.
+// Closing is instant.
+@mixin drop-in {
+  transition:
+    opacity 150ms var(--ease),
+    transform 150ms var(--ease);
+
+  @starting-style {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  @include reduced-motion {
+    transition: opacity 150ms ease;
+  }
+}
+
 // A menu or panel floating over the page.
 @mixin floating {
   border-radius: var(--radius);
@@ -47,14 +71,6 @@ $breakpoints: (
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-// The board books stand on (as a pseudo-element): a lit top edge over a darker front. Needs --shelf-board.
-@mixin shelf-board {
-  content: '';
-  position: absolute;
-  height: var(--shelf-board);
-  background: linear-gradient(var(--shelf-top) 3px, var(--shelf-front) 3px);
 }
 
 // Small caps labels above fields, like the ones in the admin dashboard.
@@ -97,7 +113,7 @@ $breakpoints: (
     color: var(--text);
     font-size: 15px;
 
-    &:hover {
+    @include hover {
       color: var(--text-strong);
     }
 

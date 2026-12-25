@@ -35,7 +35,7 @@ export function ReaderPage() {
   const endPagerInView = useInView(endPager);
 
   /* Tapping the page (not a link or button, and not selecting text) brings the toolbar back. */
-  const handleScreenClick = (e: MouseEvent<HTMLDivElement>) => {
+  const handleScreenClick = (e: MouseEvent<HTMLElement>) => {
     if (window.getSelection()?.toString()) return;
     if ((e.target as HTMLElement).closest('a, button')) return;
     chrome.show();
@@ -46,7 +46,7 @@ export function ReaderPage() {
   useChapterArrowKeys({ bookId: id, index, hasPrev: inRange && index > 0, hasNext: inRange && index < count - 1, onLeaveForward: finishChapter });
 
   return (
-    <div className={styles.reader} style={readerStyle(DEFAULT_READER_SETTINGS)} onClick={handleScreenClick}>
+    <main className={styles.reader} style={readerStyle(DEFAULT_READER_SETTINGS)} onClick={handleScreenClick}>
       <ReaderToolbar
         bookId={id}
         canOpenChapters={!!book.data}
@@ -85,6 +85,6 @@ export function ReaderPage() {
           onResumeHide={chrome.resumeHide}
         />
       )}
-    </div>
+    </main>
   );
 }

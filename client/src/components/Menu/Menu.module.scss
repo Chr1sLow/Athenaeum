@@ -14,10 +14,18 @@
   border-radius: 50%;
   background: transparent;
   color: var(--text);
-  transition: background 120ms var(--ease);
+  transition:
+    background 120ms var(--ease),
+    transform 160ms var(--ease);
 
-  &:hover,
+  @include press;
+
   &[aria-expanded='true'] {
+    background: var(--surface);
+    color: var(--text-strong);
+  }
+
+  @include hover {
     background: var(--surface);
     color: var(--text-strong);
   }
@@ -28,9 +36,14 @@
     color: var(--text-strong);
   }
 
-  &.overlay:hover,
   &.overlay[aria-expanded='true'] {
     background: var(--overlay-strong);
+  }
+
+  &.overlay {
+    @include hover {
+      background: var(--overlay-strong);
+    }
   }
 }
 
@@ -46,6 +59,8 @@
   z-index: 20;
   min-width: 160px;
   padding: 6px;
+
+  @include drop-in;
 
   &[data-align='left'] {
     right: auto;
@@ -66,8 +81,12 @@
   font-size: 14px;
   text-align: left;
 
-  &:hover:not(:disabled),
   &:focus-visible {
+    background: var(--surface-hover);
+    color: var(--text-strong);
+  }
+
+  @include hover {
     background: var(--surface-hover);
     color: var(--text-strong);
   }
@@ -78,9 +97,13 @@
 
   &.danger {
     color: var(--danger-text);
+
+    @include hover {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
   }
 
-  &.danger:hover:not(:disabled),
   &.danger:focus-visible {
     background: var(--danger-bg);
     color: var(--danger-text);

@@ -17,6 +17,17 @@ const scss = paths
 // Comments may mention colors; only real declarations count.
 const stripComments = (source: string) => source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
 
+/** The CSS with every `@media (hover: hover)` block cut out. */
+function withoutHoverQueries(css: string): string {
+  let rest = css;
+  for (let at = rest.indexOf('@media (hover: hover)'); at >= 0; at = rest.indexOf('@media (hover: hover)')) {
+    let end = rest.indexOf('{', at) + 1;
+    for (let depth = 1; depth > 0; end++) depth += rest[end] === '{' ? 1 : rest[end] === '}' ? -1 : 0;
+    rest = rest.slice(0, at) + rest.slice(end);
+  }
+  return rest;
+}
+
 describe('stylesheets', () => {
   it('are all SCSS, with no plain .css files left in src', () => {
     expect(paths.filter((path) => path.endsWith('.css'))).toEqual([]);
@@ -30,6 +41,12 @@ describe('stylesheets', () => {
     });
     expect(warnings).toEqual([]);
     expect(result.css).toBeTypeOf('string');
+  });
+
+  // On a touch screen :hover stays on after a tap, so the control looks stuck. Use the `hover` mixin.
+  it.each(scss)('%s only has hover styles where there is a real pointer', async (_path, file) => {
+    const { css } = await compileAsync(file);
+    expect(withoutHoverQueries(css)).not.toContain(':hover');
   });
 
   it.each(scss)('%s uses @use, never the deprecated @import', (_path, _file, source) => {

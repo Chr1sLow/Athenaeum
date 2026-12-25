@@ -13,9 +13,13 @@
   color: var(--text-strong);
   text-decoration: none;
   white-space: nowrap;
-  transition: background 120ms var(--ease);
+  transition:
+    background 120ms var(--ease),
+    transform 160ms var(--ease);
 
-  &:hover:not(:disabled) {
+  @include press;
+
+  @include hover {
     background: var(--surface-hover);
   }
 
@@ -30,7 +34,7 @@
   color: var(--accent-contrast);
   font-weight: 600;
 
-  &:hover:not(:disabled) {
+  @include hover {
     background: var(--accent-hover);
   }
 }
@@ -40,7 +44,7 @@
   background: var(--danger-bg);
   color: var(--danger-text);
 
-  &:hover:not(:disabled) {
+  @include hover {
     background: color-mix(in srgb, var(--danger) 24%, var(--danger-bg));
   }
 }
@@ -58,7 +62,7 @@
   background: transparent;
   color: var(--text);
 
-  &:hover:not(:disabled) {
+  @include hover {
     background: var(--surface);
     color: var(--text-strong);
   }
@@ -70,7 +74,7 @@
   background: transparent;
   color: var(--accent-hover);
 
-  &:hover:not(:disabled) {
+  @include hover {
     background: var(--surface-sunken);
   }
 }
@@ -85,9 +89,10 @@
   font-size: 14px;
   transition:
     background 120ms var(--ease),
-    color 120ms var(--ease);
+    color 120ms var(--ease),
+    transform 160ms var(--ease);
 
-  &:hover:not(:disabled) {
+  @include hover {
     background: var(--surface);
     color: var(--text-strong);
   }

@@ -38,7 +38,7 @@
   color: var(--r-muted);
   text-decoration: none;
 
-  &:hover:not(:disabled) {
+  @include hover {
     background: color-mix(in srgb, var(--r-text) 12%, transparent);
     color: var(--r-heading);
   }

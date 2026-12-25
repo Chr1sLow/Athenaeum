@@ -42,7 +42,6 @@
   opacity: 0;
   transition: opacity 120ms var(--ease);
 
-  .card:hover &,
   .card:focus-within &,
   &:has([aria-expanded='true']) {
     opacity: 1;
@@ -94,6 +93,10 @@
 @media (hover: hover) {
   .card:hover .cover {
     transform: var(--shelf-lift, scale(1.04));
+  }
+
+  .card:hover .menu {
+    opacity: 1;
   }
 }
 

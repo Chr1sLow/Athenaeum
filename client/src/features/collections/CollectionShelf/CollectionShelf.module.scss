@@ -4,20 +4,10 @@
   --shelf-cover-width: 96px;
   --shelf-cover-height: 144px;
   --shelf-gap: 24px;
-  --shelf-board: 10px;
   // Room above the covers for the open book, which stands taller, and a lifted one.
   --shelf-headroom: 28px;
 
   position: relative;
-
-  // The board stays put while the books scroll.
-  &::before {
-    @include shelf-board;
-    top: calc(var(--shelf-headroom) + var(--shelf-cover-height));
-    right: 0;
-    left: 0;
-    border-radius: 2px;
-  }
 }
 
 .books {

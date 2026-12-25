@@ -10,11 +10,14 @@
   --surface-hover: #292826;
   --surface-sunken: #1a1918;
   --border: #2c2a28;
-  --text: #c9c4bb;
-  --text-strong: #ece8e0;
-  --text-muted: #958f87;
+  // The frame of a panel you should notice, such as the chapter list.
+  --border-strong: #3d3b38;
+  // Marble tones: near-white for headings, softer for anything read at length.
+  --text: #cbc8c2;
+  --text-strong: #eeece7;
+  --text-muted: #98948d;
   // The "accent" is off-white ink: primary buttons, the current tab, progress.
-  --accent: #ece8e0;
+  --accent: #eeece7;
   --accent-hover: #f7f4ee;
   --accent-contrast: #151413;
   --selection: rgb(236 232 224 / 0.22);
@@ -25,11 +28,21 @@
   --warning-text: #f1c875;
   --success-text: #7fd1a0;
 
-  // The boards books stand on: dark walnut, a lit top edge over a front in shadow.
-  --shelf-top: #57473b;
-  --shelf-front: #35291f;
+  // The shelf books stand on (ShelfBoard): near-black marble, and the same marble where light falls on it.
+  // The veins are white on transparent, a seamless strip of 1200 by 14px.
+  --shelf-board: 14px;
+  --shelf-edge: rgb(255 255 255 / 0.13);
+  --shelf-edge-lit: rgb(255 255 255 / 0.85);
+  --shelf-face: rgb(255 255 255 / 0.025);
+  --shelf-face-lit: rgb(255 255 255 / 0.09);
+  --veins: url('../assets/veins.webp') 0 0 / 1200px 14px repeat-x;
 
-  // Book cloth, for books without a cover image and the drawn spines. GeneratedCover picks one by title.
+  // The column mark.
+  --marble-light: #e6e3dc;
+  --marble-shade: #a9a59d;
+  --marble-vein: #6e6a64;
+
+  // Book cloth, for books without a cover image. GeneratedCover picks one by title.
   --cloth-1: #414a39;
   --cloth-2: #33424f;
   --cloth-3: #5e322e;
@@ -60,4 +73,6 @@
   // Text fields get a hairline instead (with a lighter fill), so a focused field never looks outlined.
   --focus-ring-field: 0 0 0 2px var(--bg), 0 0 0 3px var(--text-muted);
   --ease: cubic-bezier(0.2, 0, 0, 1);
+  // For a panel that slides in from the edge of the screen.
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }

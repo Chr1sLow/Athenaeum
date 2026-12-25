@@ -1,0 +1,22 @@
+.mark {
+  display: block;
+  flex-shrink: 0;
+}
+
+.light {
+  fill: var(--marble-light);
+}
+
+.shade {
+  fill: var(--marble-shade);
+}
+
+.flute {
+  fill: var(--marble-vein);
+}
+
+.crack {
+  fill: none;
+  stroke: var(--marble-vein);
+  stroke-width: 0.6;
+}

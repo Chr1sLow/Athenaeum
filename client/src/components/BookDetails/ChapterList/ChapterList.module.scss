@@ -1,11 +1,19 @@
 @use '../../../styles/mixins' as *;
 
+// A framed panel. Its left column gives up the panel's padding, so chapter names still line up with the
+// book's title above.
 .section {
+  --panel-padding: 24px;
+
   display: grid;
-  grid-template-columns: var(--book-margin) minmax(0, 1fr);
+  grid-template-columns: calc(var(--book-margin) - var(--panel-padding)) minmax(0, 1fr);
   column-gap: var(--book-gap);
   align-items: start;
-  margin-top: 56px;
+  margin-top: 48px;
+  padding: 20px var(--panel-padding);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface-sunken);
 }
 
 // In the margin under the cover, and in reach however far down a long book's chapters you are.
@@ -20,7 +28,7 @@
   font-size: 18px;
   font-weight: 600;
   letter-spacing: -0.01em;
-  line-height: 26px;
+  line-height: 1.45;
 }
 
 .list {
@@ -38,7 +46,8 @@
 @include below(lg) {
   .section {
     grid-template-columns: minmax(0, 1fr);
-    margin-top: 36px;
+    margin-top: 32px;
+    padding: 14px 16px 10px;
   }
 
   .controls {
