@@ -4,7 +4,6 @@
 .bookshelf {
   --shelf-padding: 20px;
   --shelf-board: 10px;
-  --shelf-item-width: var(--shelf-cover-width);
   --shelf-cover-height: calc(var(--shelf-cover-width) * 1.5);
 
   container-type: inline-size;
@@ -12,30 +11,41 @@
   overflow-x: clip;
 }
 
+// Equal columns that fill the shelf, with the same gap between them at every width.
 .book {
-  --shelf-cover-width: 140px;
-  --shelf-gap: 28px;
+  --shelf-columns: 6;
+  --shelf-gap: 20px;
+  --shelf-cover-width: calc(
+    (100cqi - 2 * var(--shelf-padding) - (var(--shelf-columns) - 1) * var(--shelf-gap)) / var(--shelf-columns)
+  );
 }
 
-// The front cover, with up to three more showing behind it.
+// The front cover, and as much of the ones behind it as shows (--shelf-peek).
 .collection {
   --shelf-cover-width: 128px;
   --shelf-peek: 22px;
-  --shelf-item-width: calc(var(--shelf-cover-width) + 3 * var(--shelf-peek));
   --shelf-gap: 36px;
 }
 
 .places {
   display: grid;
-  grid-template-columns: repeat(auto-fill, var(--shelf-item-width));
   gap: 36px var(--shelf-gap);
   // Keeps the boards, at z-index -1, in front of the page.
   isolation: isolate;
-  justify-content: space-between;
   margin: 0;
   // Room above the first shelf for a book that steps forward.
   padding: 12px var(--shelf-padding) 0;
   list-style: none;
+
+  .book & {
+    grid-template-columns: repeat(var(--shelf-columns), minmax(0, 1fr));
+  }
+
+  // Each collection takes only the width of its own covers, so what is between two is always the gap.
+  .collection & {
+    display: flex;
+    flex-wrap: wrap;
+  }
 }
 
 // Never moves: the card inside it does. Each place draws its shelf's whole board, so a shelf with one
@@ -93,25 +103,38 @@
   }
 }
 
+// Small laptops and tablets.
+@media (max-width: 1080px) {
+  .book {
+    --shelf-columns: 5;
+  }
+}
+
+@media (max-width: 900px) {
+  .book {
+    --shelf-columns: 4;
+  }
+}
+
 @include below(lg) {
   .bookshelf {
     --shelf-padding: 14px;
   }
 
   .book {
-    --shelf-cover-width: 116px;
-    --shelf-gap: 22px;
+    --shelf-columns: 3;
+    --shelf-gap: 18px;
   }
 }
 
-// Phones: three books or two collections to a shelf, filling its width.
+// Phones: two books to a shelf, or two full collections.
 @include below(sm) {
   .places {
     row-gap: 28px;
   }
 
   .book {
-    --shelf-cover-width: calc((100cqi - 2 * var(--shelf-padding) - 2 * var(--shelf-gap)) / 3);
+    --shelf-columns: 2;
     --shelf-gap: 14px;
   }
 

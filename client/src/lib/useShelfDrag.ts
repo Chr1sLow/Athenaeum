@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { flow, type Place } from './shelfLayout.ts';
 import { moveItem } from './shelfOrder.ts';
 
 /** How far a mouse moves before a press becomes a drag. */
@@ -26,11 +27,6 @@ const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(mi
 const edgePull = (at: number, start: number, end: number) =>
   clamp((Math.max(0, at - (end - EDGE_PX)) - Math.max(0, start + EDGE_PX - at)) / EDGE_PX, -1, 1);
 
-interface Place {
-  x: number;
-  y: number;
-}
-
 export interface ShelfDrag {
   /** Where the dragged book stood. */
   from: number;
@@ -38,8 +34,9 @@ export interface ShelfDrag {
   to: number;
   /** Let go, and sliding into its new place. */
   settling: boolean;
-  /** Where each of the shelf's places is. */
+  /** Where each book stood, and where it would stand if you let go. */
   places: Place[];
+  landings: Place[];
 }
 
 export interface ShelfDragOptions {
@@ -54,7 +51,7 @@ export interface ShelfDragOptions {
 }
 
 /**
- * Drag to reorder books that stand in one row or several. The dragged book follows the pointer exactly
+ * Drag to reorder books that stand in one row or several, equally wide or not. The dragged book follows the pointer exactly
  * (written straight to its style, with no render per move); the others only move when the gap does.
  */
 export function useShelfDrag({ ids, shelfRef, onReorder, canStandAt }: ShelfDragOptions) {
@@ -91,8 +88,11 @@ export function useShelfDrag({ ids, shelfRef, onReorder, canStandAt }: ShelfDrag
     const isTouch = e.pointerType !== 'mouse';
     const places = Array.from(shelf.children as unknown as HTMLElement[], (child) => ({ x: child.offsetLeft, y: child.offsetTop }));
     const home = places[from]!;
-    const xs = places.map((place) => place.x);
-    const ys = places.map((place) => place.y);
+    const landingsAt = landingPlaces(shelf, places, from);
+    /** Where the dragged book itself would stand, for each place in the order it could take. */
+    const landings = places.map((_, i) => landingsAt(i)[from]!);
+    const xs = landings.map((place) => place.x);
+    const ys = landings.map((place) => place.y);
     const [minX, maxX, minY, maxY] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
     const start = { x: e.clientX, y: e.clientY, shelfScroll: shelf.scrollLeft, pageScroll: window.scrollY };
     const listeners = new AbortController();
@@ -101,11 +101,11 @@ export function useShelfDrag({ ids, shelfRef, onReorder, canStandAt }: ShelfDrag
     let frame = 0;
     let timer = 0;
 
-    /** The usable place nearest to a point. */
+    /** The usable place in the order that would land the book nearest to a point. */
     const nearestTo = (x: number, y: number) => {
       let best = from;
       let bestDistance = Infinity;
-      places.forEach((place, i) => {
+      landings.forEach((place, i) => {
         const distance = Math.hypot(place.x - x, place.y - y);
         if (distance >= bestDistance || (canStandAt && !canStandAt(from, i))) return;
         best = i;
@@ -121,7 +121,7 @@ export function useShelfDrag({ ids, shelfRef, onReorder, canStandAt }: ShelfDrag
       const next = nearestTo(x, y);
       if (next === to) return;
       to = next;
-      setCurrent({ order, from, to, settling: false, places });
+      setCurrent({ order, from, to, settling: false, places, landings: landingsAt(to) });
     };
 
     const scrollAtEdges = () => {
@@ -147,7 +147,7 @@ export function useShelfDrag({ ids, shelfRef, onReorder, canStandAt }: ShelfDrag
     const lift = () => {
       liftedRef.current = true;
       el.setPointerCapture?.(pointerId);
-      setCurrent({ order, from, to: from, settling: false, places });
+      setCurrent({ order, from, to: from, settling: false, places, landings: places });
       frame = requestAnimationFrame(scrollAtEdges);
     };
 
@@ -191,8 +191,8 @@ export function useShelfDrag({ ids, shelfRef, onReorder, canStandAt }: ShelfDrag
 
       const settleMs = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 0 : SETTLE_MS;
       el.style.transition = `transform ${settleMs}ms var(--ease)`;
-      el.style.transform = moveBetween(home, places[to]!);
-      setCurrent({ order, from, to, settling: true, places });
+      el.style.transform = moveBetween(home, landings[to]!);
+      setCurrent({ order, from, to, settling: true, places, landings: landingsAt(to) });
       timer = window.setTimeout(() => {
         if (to === from) stop();
         else onReorder(moveItem(ids, from, to), ids[from]!);
@@ -227,11 +227,40 @@ export function useShelfDrag({ ids, shelfRef, onReorder, canStandAt }: ShelfDrag
   return { drag, onPointerDown, wasDropped, shelfHandlers };
 }
 
+/**
+ * For each place `to` in the order, where every book (by its current index) stands once the one at
+ * `from` has moved there. Equally wide books just trade places; others push the rest along.
+ */
+function landingPlaces(shelf: HTMLElement, places: Place[], from: number): (to: number) => Place[] {
+  const indexes = places.map((_, i) => i);
+  const widths = Array.from(shelf.children, (child) => child.getBoundingClientRect().width);
+  const equal = widths.every((width) => Math.abs(width - widths[0]!) < 1);
+  const style = getComputedStyle(shelf);
+  const left = places[0]!.x;
+  const bounds = {
+    left,
+    right: left + shelf.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight),
+    gap: parseFloat(style.columnGap),
+    rowTops: [...new Set(places.map((place) => place.y))],
+  };
+
+  return (to) => {
+    const sequence = moveItem(indexes, from, to);
+    const spots = equal ? places : flow(sequence.map((i) => widths[i]!), bounds);
+    const landings: Place[] = [];
+    sequence.forEach((index, at) => {
+      landings[index] = spots[at]!;
+    });
+    return landings;
+  };
+}
+
 const moveBetween = (a: Place, b: Place) => `translate(${b.x - a.x}px, ${b.y - a.y}px)`;
 
-/** The transform that moves the book at `index` one place aside for the dragged one; undefined when it stays put. */
+/** The transform that moves the book at `index` aside for the dragged one; undefined when it stays put. */
 export function stepAside(index: number, drag: ShelfDrag | null): string | undefined {
   if (!drag || index === drag.from) return undefined;
-  const step = index > drag.from && index <= drag.to ? -1 : index < drag.from && index >= drag.to ? 1 : 0;
-  return step ? moveBetween(drag.places[index]!, drag.places[index + step]!) : undefined;
+  const place = drag.places[index]!;
+  const landing = drag.landings[index]!;
+  return place.x === landing.x && place.y === landing.y ? undefined : moveBetween(place, landing);
 }

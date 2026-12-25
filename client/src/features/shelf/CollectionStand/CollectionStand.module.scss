@@ -1,6 +1,10 @@
 // Sizes come from Bookshelf's --shelf-* variables.
 .stand {
   position: relative;
+  // Its covers are layered among themselves only, so one being dragged passes in front of them all.
+  isolation: isolate;
+  // Exactly as wide as its covers.
+  width: calc(var(--shelf-cover-width) + var(--covers-behind) * var(--shelf-peek));
   height: var(--shelf-cover-height);
 }
 

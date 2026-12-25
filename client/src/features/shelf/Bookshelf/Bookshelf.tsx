@@ -17,10 +17,20 @@ export interface BookshelfProps {
   /** Name of the list. */
   label: string;
   items: BookshelfItem[];
-  /** `book`: one cover to a place. `collection`: room for a few covers standing together. */
+  /** `book`: equal places in columns. `collection`: each as wide as its own covers, with the same gap between them. */
   size?: 'book' | 'collection';
   /** The items' ids in their new order. The caller shows that order right away. Without it, nothing can be moved. */
   onReorder?(ids: string[]): void;
+}
+
+/** The place nearest to straight above (-1) or below (1) the one at `from`, or -1 when there is no shelf there. */
+function nextShelf(places: HTMLElement[], from: number, direction: -1 | 1): number {
+  const { offsetTop, offsetLeft } = places[from]!;
+  const beyond = places.filter((place) => (place.offsetTop - offsetTop) * direction > 0);
+  const top = (direction > 0 ? beyond[0] : beyond.at(-1))?.offsetTop;
+  const distance = (place: HTMLElement) => Math.abs(place.offsetLeft - offsetLeft);
+  const [nearest] = beyond.filter((place) => place.offsetTop === top).sort((a, b) => distance(a) - distance(b));
+  return nearest ? places.indexOf(nearest) : -1;
 }
 
 /**
@@ -53,15 +63,16 @@ export function Bookshelf({ label, items, size = 'book', onReorder }: BookshelfP
 
   const onKeyDown = (e: KeyboardEvent, from: number) => {
     if (!onReorder || !e.shiftKey || !(e.target as HTMLElement).closest('a')) return;
-    const tops = places().map((place) => place.offsetTop);
-    const perRow = tops.filter((top) => top === tops[0]).length;
-    const steps: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -perRow, ArrowDown: perRow };
-    const step = steps[e.key];
-    if (!step) return;
+    const targets: Record<string, () => number> = {
+      ArrowLeft: () => from - 1,
+      ArrowRight: () => from + 1,
+      ArrowUp: () => nextShelf(places(), from, -1),
+      ArrowDown: () => nextShelf(places(), from, 1),
+    };
+    const target = targets[e.key];
+    if (!target) return;
     e.preventDefault();
-    // Down from the last full shelf goes to the end of a shorter one below it.
-    const isShortLastRow = step === perRow && from + step >= ids.length && tops[from] !== tops.at(-1);
-    const to = isShortLastRow ? ids.length - 1 : from + step;
+    const to = target();
     if (to < 0 || to >= ids.length || !canStandAt(from, to)) return;
     refocusRef.current = ids[from]!;
     reorder(moveItem(ids, from, to), ids[from]!);
