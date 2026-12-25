@@ -17,6 +17,7 @@ backups/
 
 # Claude Code: CLAUDE.md is shared, personal settings are not
 .claude/settings.local.json
+.claude/worktrees/
 .playwright-mcp/
 .impeccable/
 
