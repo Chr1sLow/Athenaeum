@@ -36,7 +36,7 @@ export function BookActions({ book }: BookActionsProps) {
           variant="quiet"
           icon={<Download size={16} />}
         >
-          Download original
+          Download
         </ButtonAnchor>
       </div>
     </div>
